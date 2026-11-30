@@ -349,50 +349,6 @@
                                         "11",
                                         "12"
                                     ]
-                     },
-                     {
-                         "Id":  "ba229b1b-dcd4-40a0-9b09-a56e1bea01ca",
-                         "Name":  "sdsdassssssssssssssssssssssssssssssssssssssssssssss",
-                         "Applications":  [
-                                              {
-                                                  "AppId":  "15",
-                                                  "Source":  "Standard",
-                                                  "Name":  "Zoom"
-                                              },
-                                              {
-                                                  "AppId":  "22",
-                                                  "Source":  "Standard",
-                                                  "Name":  "Microsoft PowerToys"
-                                              },
-                                              {
-                                                  "AppId":  "26",
-                                                  "Source":  "Standard",
-                                                  "Name":  "ImgBurn"
-                                              },
-                                              {
-                                                  "AppId":  "12",
-                                                  "Source":  "Standard",
-                                                  "Name":  "Vivaldi"
-                                              },
-                                              {
-                                                  "AppId":  "0f1725d3c0442e6d546374d066748a3c",
-                                                  "Source":  "OBZ",
-                                                  "Name":  "Certilia_Middleware_v3.9.14"
-                                              },
-                                              {
-                                                  "AppId":  "0f1725d3c0442e6d546374d066748a3c",
-                                                  "Source":  "Standard",
-                                                  "Name":  "Certilia_Middleware_v3.9.14"
-                                              }
-                                          ],
-                         "AppIds":  [
-                                        "15",
-                                        "22",
-                                        "26",
-                                        "12",
-                                        "0f1725d3c0442e6d546374d066748a3c",
-                                        "0f1725d3c0442e6d546374d066748a3c"
-                                    ]
                      }
                  ]
 }

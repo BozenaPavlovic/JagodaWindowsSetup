@@ -13,7 +13,16 @@ $UninstallerModuleFiles = @(
     "07_UninstallLogging.ps1"
 )
 
-$UiHelpersPath = Join-Path (Split-Path $PSScriptRoot -Parent) "UiHelpers.ps1"
+$scriptRoot = $PSScriptRoot
+if (-not $scriptRoot -and $MyInvocation.MyCommand.Path) {
+    $scriptRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
+}
+if (-not $scriptRoot) {
+    $scriptRoot = $PWD
+}
+
+$UiHelpersPath = Join-Path (Split-Path $scriptRoot -Parent) "UiHelpers.ps1"
+$UninstallerHelpersPath = Join-Path (Split-Path $scriptRoot -Parent) "InstallerHelpers.ps1"
 
 # ==========================================
 # VALIDATE MODULE FILES
@@ -21,7 +30,7 @@ $UiHelpersPath = Join-Path (Split-Path $PSScriptRoot -Parent) "UiHelpers.ps1"
 
 foreach ($moduleFile in $UninstallerModuleFiles) {
 
-    $modulePath = Join-Path $PSScriptRoot $moduleFile
+    $modulePath = Join-Path $scriptRoot $moduleFile
 
     if (-not (Test-Path -LiteralPath $modulePath -PathType Leaf)) {
         throw "Required uninstaller module not found: $modulePath"
@@ -53,7 +62,7 @@ if (-not (Get-Command Invoke-UiRefresh -ErrorAction SilentlyContinue)) {
 # ==========================================
 
 foreach ($moduleFile in $UninstallerModuleFiles) {
-    . (Join-Path $PSScriptRoot $moduleFile)
+    . (Join-Path $scriptRoot $moduleFile)
 }
 
 # ==========================================

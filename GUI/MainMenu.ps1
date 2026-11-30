@@ -15,30 +15,36 @@ Add-Type -AssemblyName System.Drawing
 # ==========================================
 
 $script:ProjectRoot = $PSScriptRoot
+if (-not $script:ProjectRoot -and $MyInvocation.MyCommand.Path) {
+    $script:ProjectRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
+}
+if (-not $script:ProjectRoot) {
+    $script:ProjectRoot = $PWD
+}
 
 # ==========================================
 # LOAD MODEL
 # ==========================================
 
-. "$PSScriptRoot\Models\MainMenuModel.ps1"
+. "$script:ProjectRoot\Models\MainMenuModel.ps1"
 
 # ==========================================
 # LOAD FORMATTER
 # ==========================================
 
-. "$PSScriptRoot\Helpers\SystemInformationFormatter.ps1"
+. "$script:ProjectRoot\Helpers\SystemInformationFormatter.ps1"
 
 # ==========================================
 # LOAD VIEW
 # ==========================================
 
-. "$PSScriptRoot\Views\MainMenuView.ps1"
+. "$script:ProjectRoot\Views\MainMenuView.ps1"
 
 # ==========================================
 # LOAD CONTROLLER
 # ==========================================
 
-. "$PSScriptRoot\Controllers\MainMenuController.ps1"
+. "$script:ProjectRoot\Controllers\MainMenuController.ps1"
 
 # ==========================================
 # GET SYSTEM INFORMATION

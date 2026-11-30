@@ -47,7 +47,7 @@ catch {
 
 $UninstallerPath = Join-Path (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent) "Core\Uninstallers\Uninstaller.ps1"
 
-if (-not (Test-Path -LiteralPath $UninstallerPath -PathType Leaf)) {
+if (-not $UninstallerPath -or -not (Test-Path -LiteralPath $UninstallerPath -PathType Leaf)) {
 
     [System.Windows.Forms.MessageBox]::Show(
         "Uninstaller engine not found:`n$UninstallerPath",
@@ -106,7 +106,6 @@ if ((Test-Path -LiteralPath $ObzProviderPath -PathType Leaf) -and (Test-Path -Li
     }
 
 }
-
 # ==========================================
 # LOAD PROFILE BACKEND (for custom profiles)
 # ==========================================
@@ -116,18 +115,21 @@ $guiRoot = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 $profileModelPath = Join-Path $guiRoot "GUI\Models\ProfileModel.ps1"
 $profileControllerPath = Join-Path $guiRoot "GUI\Controllers\ProfileController.ps1"
 
-try {
-    . $profileModelPath
-    . $profileControllerPath
-}
-catch {
-    [System.Windows.Forms.MessageBox]::Show(
-        "Failed to load profile backend:`n$($_.Exception.Message)",
-        "Apps Installer",
-        [System.Windows.Forms.MessageBoxButtons]::OK,
-        [System.Windows.Forms.MessageBoxIcon]::Error
-    ) | Out-Null
-    return
+foreach ($modulePath in @($profileModelPath, $profileControllerPath)) {
+
+    if (-not (Test-Path -LiteralPath $modulePath -PathType Leaf)) {
+
+        [System.Windows.Forms.MessageBox]::Show(
+            "Profile backend file not found:`n$modulePath",
+            "Apps Installer",
+            [System.Windows.Forms.MessageBoxButtons]::OK,
+            [System.Windows.Forms.MessageBoxIcon]::Error
+        ) | Out-Null
+
+        return
+    }
+
+    . $modulePath
 }
 
 # ==========================================
@@ -719,7 +721,7 @@ $install.Add_Click({
                         Write-Host "`nProgress: $currentApp of $totalApps applications" -ForegroundColor Cyan
                     }
 
-                    Install-OneApp -App $app -Index $currentApp -Total $totalApps -ErrorAction Stop
+                    Install-OneApp -App $app -Index $currentApp -Total $totalApps
 
                 }
 
