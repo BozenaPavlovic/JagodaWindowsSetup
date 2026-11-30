@@ -696,7 +696,7 @@ $install.Add_Click({
 
                     $obzResult = Install-OBZApplication -Id $obzApp.Id
 
-                    if ($obzResult.Status -ne "Success") {
+                    if ($obzResult.Status -eq "Error") {
                         $installErrors += "$($obzApp.Name): $($obzResult.Message)"
                     }
 

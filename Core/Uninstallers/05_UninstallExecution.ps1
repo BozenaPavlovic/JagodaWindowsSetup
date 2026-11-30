@@ -143,6 +143,87 @@ function Execute-UninstallCommand {
     }
 }
 
+function Stop-RunningAppProcesses {
+    param(
+        [Parameter(Mandatory)]
+        [string]$ProgramName,
+        [object]$InputProgram,
+        [switch]$Silent
+    )
+
+    $candidateNames = @()
+
+    if ($InputProgram) {
+        foreach ($prop in @('Name', 'DisplayName', 'PSChildName')) {
+            if ($InputProgram.PSObject.Properties[$prop] -and $InputProgram.$prop) {
+                $raw = $InputProgram.$prop
+                $base = $raw -replace '\.exe$', '' -replace '\s.*$', ''
+                if ($base -and $base.Length -ge 2) {
+                    $candidateNames += $base
+                }
+            }
+        }
+    }
+
+    $base = $ProgramName -replace '\.exe$', '' -replace '\s.*$', ''
+    if ($base -and $base.Length -ge 2) {
+        $candidateNames += $base
+    }
+
+    $candidateNames = $candidateNames | Select-Object -Unique
+
+    $running = @()
+    foreach ($cn in $candidateNames) {
+        try {
+            $procs = Get-Process -Name $cn -ErrorAction SilentlyContinue
+            foreach ($p in $procs) {
+                $running += $p
+            }
+        }
+        catch {}
+    }
+
+    if (-not $running) {
+        return $true
+    }
+
+    $running = $running | Select-Object -Unique -Property Id, ProcessName
+
+    Write-Host "Found $($running.Count) running process(es) for '$ProgramName'. Closing before uninstall..." -ForegroundColor Yellow
+
+    foreach ($p in $running) {
+        try {
+            $p.CloseMainWindow() | Out-Null
+        }
+        catch {}
+    }
+
+    Start-Sleep -Milliseconds 2000
+
+    $stillRunning = $running | Where-Object { -not $_.HasExited }
+
+    if ($stillRunning) {
+        foreach ($p in $stillRunning) {
+            try {
+                $p.Kill()
+                $p.WaitForExit(3000) | Out-Null
+            }
+            catch {}
+        }
+    }
+
+    $stillRunning = $running | Where-Object { -not $_.HasExited }
+
+    if ($stillRunning) {
+        $procList = $stillRunning | ForEach-Object { "$($_.ProcessName) (PID $($_.Id))" } -join ', '
+        Write-Host "WARNING: Could not close processes for '$ProgramName': $procList" -ForegroundColor Red
+        return $false
+    }
+
+    Write-Host "All running processes for '$ProgramName' closed." -ForegroundColor Green
+    return $true
+}
+
 function Execute-WingetUninstall {
     param(
         [Parameter(Mandatory)]

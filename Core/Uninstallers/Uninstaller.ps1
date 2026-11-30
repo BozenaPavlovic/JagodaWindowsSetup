@@ -89,6 +89,17 @@ function Uninstall-OneApp {
 
         Write-Host "Uninstalling: $ProgramName" -ForegroundColor Cyan
 
+        # Close running processes before uninstalling (EXE/MSI only; AppX and Winget handle their own)
+        if ($commandInfo.IsExe -or $commandInfo.IsMsi) {
+            $processesClosed = Stop-RunningAppProcesses -ProgramName $ProgramName -InputProgram $InputProgram -Silent:$Silent
+            if (-not $processesClosed) {
+                $result.Status = "FAILED"
+                $result.Message = "Application '$ProgramName' is still running. Please close it and try again."
+                Write-UninstallLog -ProgramName $ProgramName -Status FAILED -Message $result.Message -UninstallCommand $result.UninstallCommand
+                return $result
+            }
+        }
+
         if ($commandInfo.IsAppx) {
             $execResult = Execute-UninstallCommand -Command $commandInfo.Command -Arguments $commandInfo.Arguments `
                 -IsAppx $true -PackageFullName $commandInfo.PackageFullName
