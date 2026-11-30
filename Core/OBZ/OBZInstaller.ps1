@@ -277,7 +277,7 @@ function global:Get-OBZInstallerFile {
 
     $downloadFolder = $Global:OBZSettings.DownloadFolder
     if ([string]::IsNullOrWhiteSpace($downloadFolder)) {
-        $downloadFolder = Join-Path $OBZInstallerRoot "DATABASE\OBZ\Downloads"
+        $downloadFolder = Join-Path $OBZInstallerRoot "DATA\OBZ\Downloads"
     }
 
     $downloadFolder = [IO.Path]::GetFullPath($downloadFolder)

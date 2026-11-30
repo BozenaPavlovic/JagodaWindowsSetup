@@ -1,2 +1,8 @@
 # Log files
 *.log
+
+# Lock files
+*.lock
+
+# OBZ downloaded installers
+DATA/OBZ/Downloads/

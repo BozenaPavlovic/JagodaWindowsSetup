@@ -78,7 +78,7 @@ if (-not $Global:OBZSettings.Messages.ContainsKey("InstallationError")) {
 # ==========================================
 
 if (-not $Global:OBZSettings.ContainsKey("DownloadFolder")) {
-    $Global:OBZSettings.DownloadFolder = Join-Path $OBZProjectRoot "DATABASE\OBZ\Downloads"
+    $Global:OBZSettings.DownloadFolder = Join-Path $OBZProjectRoot "DATA\OBZ\Downloads"
 }
 
 $Global:OBZSettings.DownloadTimeoutSeconds = 60
