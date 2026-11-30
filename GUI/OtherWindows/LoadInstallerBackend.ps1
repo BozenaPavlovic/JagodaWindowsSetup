@@ -19,7 +19,7 @@ $LoggingPath = Join-Path $ProjectRoot "Core\Logging.ps1"
 $DatabasePath = Join-Path $ProjectRoot "Core\ProgramDatabase.ps1"
 $InstallerHelpersPath = Join-Path $ProjectRoot "Core\InstallerHelpers.ps1"
 $InstallerEnginePath = Join-Path $ProjectRoot "Core\Installers\Programs.ps1"
-$ThemeManagerPath = Join-Path $ProjectRoot "Core\ThemeManager.ps1"
+$ThemeManagerPath = Join-Path $ProjectRoot "Core\ThemeCatalog\ThemeManager.ps1"
 
 # ==========================================
 # VALIDATE REQUIRED FILES

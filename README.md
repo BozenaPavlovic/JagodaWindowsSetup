@@ -65,8 +65,8 @@ JagodaWindowsSetup/
 │   ├── Model.ps1                  # Get-WindowsVersion, Get-OSConfig
 │   ├── Paths.ps1                  # Get-ProjectRoot, $Global:ProjectRoot/DataFolder/PhotosFolder/LogsFolder
 │   ├── ProgramDatabase.ps1        # wrapper -> DATABASE\ProgramDatabase.ps1
-│   ├── ThemeEngine.ps1            # Set-ThemeDword, ConvertTo-WindowsColor, New-AccentPalette, Invoke-ThemeRefresh, Set-WindowsAccentTheme
-│   ├── ThemeManager.ps1           # Get-ThemeCatalog, Get-TargetThemeOS, Initialize-ThemeBackend, Get-ThemeDefinition, Invoke-Theme, Install-*-Theme aliasi
+│   ├── ThemeCatalog\ThemeEngine.ps1            # Set-ThemeDword, ConvertTo-WindowsColor, New-AccentPalette, Invoke-ThemeRefresh, Set-WindowsAccentTheme
+│   ├── ThemeCatalog\ThemeManager.ps1           # Get-ThemeCatalog, Get-TargetThemeOS, Initialize-ThemeBackend, Get-ThemeDefinition, Invoke-Theme, Install-*-Theme aliasi
 │
 ├── DATABASE/
 │   ├── ProgramDatabase.ps1        # učitava definicije iz DATABASE\Installers
@@ -186,8 +186,8 @@ JagodaWindowsSetup/
 | `Core\Logging.ps1` | `Write-AppLog` | Centralizovano logovanje (`Activity.log`, `Installation.log`, `Errors.log`). |
 | `Core\Paths.ps1` | `Get-ProjectRoot`, `$Global:ProjectRoot`, `$Global:DataFolder`, `$Global:PhotosFolder`, `$Global:LogsFolder` | Pronalaženje root-a projekta i standardnih putanja. |
 | `Core\ProgramDatabase.ps1` | (wrapper) | Učitava `DATABASE\ProgramDatabase.ps1`. |
-| `Core\ThemeEngine.ps1` | `Set-ThemeDword`, `ConvertTo-WindowsColor`, `New-AccentPalette`, `Invoke-ThemeRefresh`, `Set-WindowsAccentTheme` | Primjena Windows accent/theme podešavanja. |
-| `Core\ThemeManager.ps1` | `Get-ThemeCatalog`, `Get-TargetThemeOS`, `Initialize-ThemeBackend`, `Get-ThemeDefinition`, `Invoke-Theme`, `Install-PinkTheme`, `Install-BlueTheme`, `Install-YellowTheme`, `Install-GreenTheme` | Katalog tema i dispatch primjene teme. |
+| `Core\ThemeCatalog\ThemeEngine.ps1` | `Set-ThemeDword`, `ConvertTo-WindowsColor`, `New-AccentPalette`, `Invoke-ThemeRefresh`, `Set-WindowsAccentTheme` | Primjena Windows accent/theme podešavanja. |
+| `Core\ThemeCatalog\ThemeManager.ps1` | `Get-ThemeCatalog`, `Get-TargetThemeOS`, `Initialize-ThemeBackend`, `Get-ThemeDefinition`, `Invoke-Theme`, `Install-PinkTheme`, `Install-BlueTheme`, `Install-YellowTheme`, `Install-GreenTheme` | Katalog tema i dispatch primjene teme. |
 | `Core\Uninstallers\Uninstaller.ps1` | (loader) | Učitava module 01–07 (dijeljeni uninstaller engine); funkcije: `Get-UninstallStorePath`, `Read-ManagedStore`, `Write-ManagedStore`, `Register-ManagedProgram`, `Unregister-ManagedProgram`, `Get-InstalledPrograms`, `Get-ManagedPrograms`, `Find-UninstallCommand`, `Write-UninstallLog`, `Uninstall-OneApp`, `Uninstall-MultipleApps` | Deinstalacija (registry + AppX) i managed store (`Logs\ManagedPrograms.json`, `Logs\Uninstall.log`). |
 | `Core\Wallpapers\Wallpaper.ps1` | `WALLPAPERS` | Postavljanje wallpaper-a (`SystemParametersInfo`). |
 | `Core\SystemTools\Get-SystemSpecs.ps1` | `Get-SystemSpecs`, `Test-IsWindows` | Prikupljanje sistemskih specifikacija. |
@@ -215,7 +215,7 @@ JagodaWindowsSetup/
 | `GUI\Views\MainMenuPanel.ps1` | Dugmad: Profile Installer, Apps Installer, Theme Manager, Wallpaper Manager, Log Viewer, About, Exit. |
 | `GUI\Views\SystemInformationPanel.ps1` | Panel sistemskih informacija. |
 | `GUI\Controllers\MainMenuController.ps1` | `Initialize-MainMenuController` (mapiranje klikova na `GUI\OtherWindows`). |
-| `GUI\OtherWindows\LoadInstallerBackend.ps1` | Učitava Core logging/database/helpers, `Core\Installers\Programs.ps1` i ThemeManager; postavlja `$Global:AutoMode = $true`. |
+| `GUI\OtherWindows\LoadInstallerBackend.ps1` | Učitava Core logging/database/helpers, `Core\Installers\Programs.ps1` i `Core\ThemeCatalog\ThemeManager.ps1`; postavlja `$Global:AutoMode = $true`. |
 | `GUI\OtherWindows\AppsInstaller.ps1` | Dual-mode GUI (`-Mode Install|Uninstall` + dugme za prebacivanje moda). Učitava `Core\Uninstallers\Uninstaller.ps1`; prikazuje/aplikira aplikacije (checkbox lista, Select/Deselect All, profili). Install: `Install-OneApp` sa progresom. Uninstall: `Uninstall-MultipleApps -Silent` nad instaliranim aplikacijama iz baze. |
 | `GUI\OtherWindows\ProfileInstaller.ps1` | Installation Manager – custom profili (Create/Edit/Delete/Install) uz `ProfileModel`/`ProfileController`. |
 | `GUI\Models\ProfileModel.ps1` | JSON persistencija custom profila (`DATA\Profiles\CustomProfiles.json`). |

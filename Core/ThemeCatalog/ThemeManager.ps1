@@ -1,4 +1,4 @@
-# Core/ThemeManager.ps1 - Shared theme selection and routing for Windows 10/11
+# Core/ThemeCatalog/ThemeManager.ps1 - Shared theme selection and routing for Windows 10/11
 
 $script:ThemeManagerBase = $PSScriptRoot
 if ([string]::IsNullOrWhiteSpace($script:ThemeManagerBase) -and $MyInvocation.MyCommand.Path) {

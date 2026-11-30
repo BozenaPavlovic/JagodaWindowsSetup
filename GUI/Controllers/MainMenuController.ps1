@@ -14,7 +14,7 @@
 $script:WindowFiles = @{
     "Profile Installer" = "ProfileInstaller.ps1"
     "Apps Installer"    = "AppsInstaller.ps1"
-    "Theme Manager"     = "ThemeManager.ps1"
+    "Theme Manager"     = "ThemeCatalog\ThemeManager.ps1"
     "Wallpaper Manager" = "WallpaperManager.ps1"
     "Log Viewer"        = "LogViewer.ps1"
     "About"             = "About.ps1"

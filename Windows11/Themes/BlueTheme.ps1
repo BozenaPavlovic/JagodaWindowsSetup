@@ -5,7 +5,7 @@ function global:Invoke-BlueTheme {
     if (-not (Get-Command Set-WindowsAccentTheme -ErrorAction SilentlyContinue)) {
         $base = if ($PSScriptRoot) { $PSScriptRoot } else { Split-Path -Parent $MyInvocation.MyCommand.Path }
         if ($base) {
-            $core = Join-Path (Split-Path (Split-Path $base -Parent) -Parent) 'Core\ThemeManager.ps1'
+            $core = Join-Path (Split-Path (Split-Path $base -Parent) -Parent) 'Core\ThemeCatalog\ThemeManager.ps1'
             if (Test-Path -LiteralPath $core) { . $core; Initialize-ThemeBackend -OS $OS | Out-Null }
         }
     }

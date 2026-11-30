@@ -5,7 +5,7 @@
 
 .DESCRIPTION
     Displays available themes and applies them using the shared
-    Core\ThemeManager.ps1 backend.
+    Core\ThemeCatalog\ThemeManager.ps1 backend.
 #>
 
 Add-Type -AssemblyName System.Windows.Forms
@@ -30,7 +30,7 @@ catch {
 }
 
 if (-not (Get-Command Invoke-Theme -ErrorAction SilentlyContinue)) {
-    $fallbackThemeManager = Join-Path $PSScriptRoot "..\..\Core\ThemeManager.ps1"
+    $fallbackThemeManager = Join-Path $PSScriptRoot "..\..\Core\ThemeCatalog\ThemeManager.ps1"
     if (Test-Path -LiteralPath $fallbackThemeManager) {
         . $fallbackThemeManager
         if (Get-Command Initialize-ThemeBackend -ErrorAction SilentlyContinue) {

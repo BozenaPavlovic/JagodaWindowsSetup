@@ -23,7 +23,7 @@ try {
     Write-Host "Loading STRAWBERRY WINDOWS modules..." -ForegroundColor Magenta
 
     # Check files
-    $ThemeManagerPath = Join-Path $Root "..\Core\ThemeManager.ps1"
+    $ThemeManagerPath = Join-Path $Root "..\Core\ThemeCatalog\ThemeManager.ps1"
     $InstallerEnginePath = Join-Path $Root "..\Core\Installers\Programs.ps1"
     $WallpaperPath = Join-Path $Root "..\Core\Wallpapers\Wallpaper.ps1"
     $Modules = @(

@@ -9,7 +9,7 @@ function Show-MainMenu {
     $root = $PSScriptRoot
     $config = Get-OSConfig
 
-    $themeManager = Join-Path $root "ThemeManager.ps1"
+    $themeManager = Join-Path $root "ThemeCatalog\ThemeManager.ps1"
     if (-not (Get-Command Invoke-Theme -ErrorAction SilentlyContinue) -and (Test-Path -LiteralPath $themeManager)) {
         . $themeManager
     }
