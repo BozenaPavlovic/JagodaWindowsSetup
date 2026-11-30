@@ -73,25 +73,187 @@
                          "Name":  "ADMIN",
                          "Applications":  [
                                               {
-                                                  "AppId":  "cc7ebe29d0cff79f05b6edfb7f08f33c",
-                                                  "Source":  "OBZ",
-                                                  "Name":  "OBZ32OcsPackage"
+                                                  "AppId":  "14",
+                                                  "Source":  "Standard",
+                                                  "Name":  "WinRAR"
                                               },
                                               {
-                                                  "AppId":  "ae33f241c71018c67dfe310e03277ce6",
-                                                  "Source":  "OBZ",
-                                                  "Name":  "OBZ64OcsPackage"
+                                                  "AppId":  "6",
+                                                  "Source":  "Standard",
+                                                  "Name":  "7-Zip"
                                               },
                                               {
-                                                  "AppId":  "517405d2bd67b846457d2ff1a38fd5a3",
-                                                  "Source":  "OBZ",
-                                                  "Name":  "TSPrintMSI"
+                                                  "AppId":  "7",
+                                                  "Source":  "Standard",
+                                                  "Name":  "Python 3.14"
+                                              },
+                                              {
+                                                  "AppId":  "18",
+                                                  "Source":  "Standard",
+                                                  "Name":  "Slack"
+                                              },
+                                              {
+                                                  "AppId":  "19",
+                                                  "Source":  "Standard",
+                                                  "Name":  "Telegram"
+                                              },
+                                              {
+                                                  "AppId":  "15",
+                                                  "Source":  "Standard",
+                                                  "Name":  "Zoom"
+                                              },
+                                              {
+                                                  "AppId":  "17",
+                                                  "Source":  "Standard",
+                                                  "Name":  "Microsoft Teams"
+                                              },
+                                              {
+                                                  "AppId":  "5",
+                                                  "Source":  "Standard",
+                                                  "Name":  "LibreOffice"
+                                              },
+                                              {
+                                                  "AppId":  "34",
+                                                  "Source":  "Standard",
+                                                  "Name":  "Launchy"
+                                              },
+                                              {
+                                                  "AppId":  "35",
+                                                  "Source":  "Standard",
+                                                  "Name":  "WinDirStat"
+                                              },
+                                              {
+                                                  "AppId":  "32",
+                                                  "Source":  "Standard",
+                                                  "Name":  "TeraCopy"
+                                              },
+                                              {
+                                                  "AppId":  "33",
+                                                  "Source":  "Standard",
+                                                  "Name":  "Revo Uninstaller"
+                                              },
+                                              {
+                                                  "AppId":  "38",
+                                                  "Source":  "Standard",
+                                                  "Name":  "Glary Utilities"
+                                              },
+                                              {
+                                                  "AppId":  "39",
+                                                  "Source":  "Standard",
+                                                  "Name":  "InfraRecorder"
+                                              },
+                                              {
+                                                  "AppId":  "36",
+                                                  "Source":  "Standard",
+                                                  "Name":  "WizTree"
+                                              },
+                                              {
+                                                  "AppId":  "37",
+                                                  "Source":  "Standard",
+                                                  "Name":  "Advanced IP Scanner"
+                                              },
+                                              {
+                                                  "AppId":  "23",
+                                                  "Source":  "Standard",
+                                                  "Name":  "AnyDesk"
+                                              },
+                                              {
+                                                  "AppId":  "24",
+                                                  "Source":  "Standard",
+                                                  "Name":  "TeamViewer 15"
+                                              },
+                                              {
+                                                  "AppId":  "21",
+                                                  "Source":  "Standard",
+                                                  "Name":  "Wireshark"
+                                              },
+                                              {
+                                                  "AppId":  "22",
+                                                  "Source":  "Standard",
+                                                  "Name":  "Microsoft PowerToys"
+                                              },
+                                              {
+                                                  "AppId":  "30",
+                                                  "Source":  "Standard",
+                                                  "Name":  "Tailscale"
+                                              },
+                                              {
+                                                  "AppId":  "31",
+                                                  "Source":  "Standard",
+                                                  "Name":  "WireGuard"
+                                              },
+                                              {
+                                                  "AppId":  "26",
+                                                  "Source":  "Standard",
+                                                  "Name":  "ImgBurn"
+                                              },
+                                              {
+                                                  "AppId":  "27",
+                                                  "Source":  "Standard",
+                                                  "Name":  "TightVNC"
+                                              },
+                                              {
+                                                  "AppId":  "10",
+                                                  "Source":  "Standard",
+                                                  "Name":  "Microsoft Edge"
+                                              },
+                                              {
+                                                  "AppId":  "11",
+                                                  "Source":  "Standard",
+                                                  "Name":  "Brave"
+                                              },
+                                              {
+                                                  "AppId":  "12",
+                                                  "Source":  "Standard",
+                                                  "Name":  "Vivaldi"
+                                              },
+                                              {
+                                                  "AppId":  "2",
+                                                  "Source":  "Standard",
+                                                  "Name":  "Google Chrome"
+                                              },
+                                              {
+                                                  "AppId":  "8",
+                                                  "Source":  "Standard",
+                                                  "Name":  "Opera"
+                                              },
+                                              {
+                                                  "AppId":  "9",
+                                                  "Source":  "Standard",
+                                                  "Name":  "Mozilla Firefox"
                                               }
                                           ],
                          "AppIds":  [
-                                        "cc7ebe29d0cff79f05b6edfb7f08f33c",
-                                        "ae33f241c71018c67dfe310e03277ce6",
-                                        "517405d2bd67b846457d2ff1a38fd5a3"
+                                        "14",
+                                        "6",
+                                        "7",
+                                        "18",
+                                        "19",
+                                        "15",
+                                        "17",
+                                        "5",
+                                        "34",
+                                        "35",
+                                        "32",
+                                        "33",
+                                        "38",
+                                        "39",
+                                        "36",
+                                        "37",
+                                        "23",
+                                        "24",
+                                        "21",
+                                        "22",
+                                        "30",
+                                        "31",
+                                        "26",
+                                        "27",
+                                        "10",
+                                        "11",
+                                        "12",
+                                        "2",
+                                        "8",
+                                        "9"
                                     ]
                      },
                      {
@@ -124,6 +286,112 @@
                                         "cc7ebe29d0cff79f05b6edfb7f08f33c",
                                         "ae33f241c71018c67dfe310e03277ce6",
                                         "517405d2bd67b846457d2ff1a38fd5a3"
+                                    ]
+                     },
+                     {
+                         "Id":  "27130dc5-5215-48a3-97f5-b21b0999c5da",
+                         "Name":  "ssdsdsd",
+                         "Applications":  [
+                                              {
+                                                  "AppId":  "14",
+                                                  "Source":  "Standard",
+                                                  "Name":  "WinRAR"
+                                              },
+                                              {
+                                                  "AppId":  "7",
+                                                  "Source":  "Standard",
+                                                  "Name":  "Python 3.14"
+                                              },
+                                              {
+                                                  "AppId":  "18",
+                                                  "Source":  "Standard",
+                                                  "Name":  "Slack"
+                                              },
+                                              {
+                                                  "AppId":  "20",
+                                                  "Source":  "Standard",
+                                                  "Name":  "WhatsApp"
+                                              },
+                                              {
+                                                  "AppId":  "36",
+                                                  "Source":  "Standard",
+                                                  "Name":  "WizTree"
+                                              },
+                                              {
+                                                  "AppId":  "22",
+                                                  "Source":  "Standard",
+                                                  "Name":  "Microsoft PowerToys"
+                                              },
+                                              {
+                                                  "AppId":  "31",
+                                                  "Source":  "Standard",
+                                                  "Name":  "WireGuard"
+                                              },
+                                              {
+                                                  "AppId":  "11",
+                                                  "Source":  "Standard",
+                                                  "Name":  "Brave"
+                                              },
+                                              {
+                                                  "AppId":  "12",
+                                                  "Source":  "Standard",
+                                                  "Name":  "Vivaldi"
+                                              }
+                                          ],
+                         "AppIds":  [
+                                        "14",
+                                        "7",
+                                        "18",
+                                        "20",
+                                        "36",
+                                        "22",
+                                        "31",
+                                        "11",
+                                        "12"
+                                    ]
+                     },
+                     {
+                         "Id":  "ba229b1b-dcd4-40a0-9b09-a56e1bea01ca",
+                         "Name":  "sdsdassssssssssssssssssssssssssssssssssssssssssssss",
+                         "Applications":  [
+                                              {
+                                                  "AppId":  "15",
+                                                  "Source":  "Standard",
+                                                  "Name":  "Zoom"
+                                              },
+                                              {
+                                                  "AppId":  "22",
+                                                  "Source":  "Standard",
+                                                  "Name":  "Microsoft PowerToys"
+                                              },
+                                              {
+                                                  "AppId":  "26",
+                                                  "Source":  "Standard",
+                                                  "Name":  "ImgBurn"
+                                              },
+                                              {
+                                                  "AppId":  "12",
+                                                  "Source":  "Standard",
+                                                  "Name":  "Vivaldi"
+                                              },
+                                              {
+                                                  "AppId":  "0f1725d3c0442e6d546374d066748a3c",
+                                                  "Source":  "OBZ",
+                                                  "Name":  "Certilia_Middleware_v3.9.14"
+                                              },
+                                              {
+                                                  "AppId":  "0f1725d3c0442e6d546374d066748a3c",
+                                                  "Source":  "Standard",
+                                                  "Name":  "Certilia_Middleware_v3.9.14"
+                                              }
+                                          ],
+                         "AppIds":  [
+                                        "15",
+                                        "22",
+                                        "26",
+                                        "12",
+                                        "0f1725d3c0442e6d546374d066748a3c",
+                                        "0f1725d3c0442e6d546374d066748a3c"
                                     ]
                      }
                  ]

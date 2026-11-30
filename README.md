@@ -20,6 +20,7 @@ PowerShell projekat za automatsku instalaciju programa i postavljanje Windows ok
 JagodaWindowsSetup/
 ├── main.ps1
 ├── README.md
+├── .gitignore
 │
 ├── START/
 │   ├── START.bat
@@ -49,12 +50,14 @@ JagodaWindowsSetup/
 │   │   ├── 04_UninstallCommandResolver.ps1  # Find-UninstallCommand (MSI/AppX/EXE/winget)
 │   │   ├── 05_UninstallExecution.ps1  # Execute-UninstallCommand (silent, timeout)
 │   │   ├── 06_UninstallVerification.ps1  # Verify-MsiUninstall, Verify-AppxUninstall, Verify-Uninstall
-│   │   ├── 07_UninstallLogging.ps1    # Write-UninstallLog
+│   │   ├── 07_UninstallLogging.ps1    # Write-UninstallLog, managed store
 │   │   └── Uninstaller.ps1        # agregira 01–07 (dijeljeni uninstaller engine)
 │   ├── OBZ/
 │   │   ├── OBZConfiguration.ps1
 │   │   ├── OBZApplicationProvider.ps1
-│   │   └── OBZInstaller.ps1
+│   │   ├── OBZInstaller.ps1
+│   │   ├── OBZSilentInstaller.ps1
+│   │   └── OBZWinget.ps1
 │   ├── Controller.ps1             # Get-SelectedApps, Show-MainMenu, Show-OSSpecs, Run-Installation
 │   ├── Installer.ps1              # kompatibilni shim -> Core\Installers\Programs.ps1
 │   ├── InstallerHelpers.ps1       # Get-InstallCooldownSeconds, Invoke-InstallCooldown
@@ -74,7 +77,8 @@ JagodaWindowsSetup/
 │       ├── Messaging.ps1
 │       ├── Office.ps1
 │       ├── Utilities.ps1
-│       └── WebBrowsers.ps1
+│       ├── WebBrowsers.ps1
+│       └── Programs.ps1
 │
 ├── GUI/
 │   ├── MainMenu.ps1
@@ -102,26 +106,39 @@ JagodaWindowsSetup/
 ├── Windows11/
 │   ├── Config.ps1                 # $Global:PinkRoot/Work/Config/WindowsConfig/Environment
 │   ├── install.ps1                # entry (elevacija, Core moduli, Run-Installation)
-│   └── Themes/ (Blue/Green/Pink/Yellow)
+│   └── Themes/
+│       ├── BlueTheme.ps1
+│       ├── GreenTheme.ps1
+│       ├── PinkTheme.ps1
+│       └── YellowTheme.ps1
 │
 ├── Windows10/
 │   ├── Config.ps1                 # konfiguracija za Windows 10
 │   ├── install.ps1                # entry za Windows 10
-│   └── Themes/ (Blue/Green/Pink/Yellow)
+│   └── Themes/
+│       ├── BlueTheme.ps1
+│       ├── GreenTheme.ps1
+│       ├── PinkTheme.ps1
+│       └── YellowTheme.ps1
 │
 ├── DATA/
 │   ├── Photos/                    # wallpaper slike (.jpg)
 │   ├── OBZ/
 │   │   └── Downloads/             # OBZ installer downloads
-│   └── Profiles/
-│       └── CustomProfiles.json    # custom user profiles (JSON, automatski se kreira)
+│   ├── Profiles/
+│   │   └── CustomProfiles.json    # custom user profiles (JSON, automatski se kreira)
+│   └── Koncepti/                  # konceptne datoteke (Prvi/Drugi/Treći/Četvrti/Peti Koncept.txt)
 │
 ├── Logs/                          # main.log, Activity.log, Errors.log, Installation.log,
 │                                  # InstallationHistory.log, Uninstall.log (+ ManagedPrograms.json)
-├── START\Logs/
-├── Koncepti/                      # konceptne datoteke (Prvi/Drugi/Treći/Četvrti Koncept.txt)
-├── Linux/install.ps1              # prazan placeholder
-└── MacOS/install.ps1              # prazan placeholder
+├── logs/
+│   └── LogsForApp/
+│       └── ManagedPrograms.json   # duplicate managed store
+│
+├── Linux/
+│   └── install.ps1                # prazan placeholder
+└── MacOS/
+    └── install.ps1                # prazan placeholder
 ```
 
 ## Instalacioni engine i cooldown (shared)
@@ -147,7 +164,7 @@ JagodaWindowsSetup/
 - **Detekcija:** `Get-InstalledPrograms` čita registar `Uninstall` (HKLM/HKCU, 64/32-bit) i AppX pakete.
 - **Komanda:** `Find-UninstallCommand` bira `msiexec /x {GUID} /qn` za MSI, `Remove-AppxPackage` za AppX, ili `UninstallString`/`QuietUninstallString` za ostale.
 - **Izvršavanje:** `Uninstall-OneApp` (u `Uninstaller.ps1`) pokreće deinstalaciju (opciono silent), čeka (10-minutni timeout), verifikuje uklanjanje, piše u `Logs\Uninstall.log` i uklanja unos iz managed stora. `Uninstall-MultipleApps` radi istu stvar po aplikaciji sa progresom.
-- **Managed store:** `Logs\ManagedPrograms.json` (preko `Get-UninstallStorePath` iz `07_UninstallLogging.ps1`).
+- **Managed store:** `Logs\ManagedPrograms.json` i `logs\LogsForApp\ManagedPrograms.json` (preko `Get-UninstallStorePath` iz `07_UninstallLogging.ps1`).
 - **Pristup:** kroz GUI **Apps Installer** u **Uninstall** modu (dugme "Switch to Uninstall Mode") ili direktno pozivom funkcija iz `Core\Uninstallers\Uninstaller.ps1`.
 
 ## Core moduli i funkcije
@@ -174,12 +191,18 @@ JagodaWindowsSetup/
 | `Core\Uninstallers\Uninstaller.ps1` | (loader) | Učitava module 01–07 (dijeljeni uninstaller engine); funkcije: `Get-UninstallStorePath`, `Read-ManagedStore`, `Write-ManagedStore`, `Register-ManagedProgram`, `Unregister-ManagedProgram`, `Get-InstalledPrograms`, `Get-ManagedPrograms`, `Find-UninstallCommand`, `Write-UninstallLog`, `Uninstall-OneApp`, `Uninstall-MultipleApps` | Deinstalacija (registry + AppX) i managed store (`Logs\ManagedPrograms.json`, `Logs\Uninstall.log`). |
 | `Core\Wallpapers\Wallpaper.ps1` | `WALLPAPERS` | Postavljanje wallpaper-a (`SystemParametersInfo`). |
 | `Core\SystemTools\Get-SystemSpecs.ps1` | `Get-SystemSpecs`, `Test-IsWindows` | Prikupljanje sistemskih specifikacija. |
+| `Core\OBZ\OBZConfiguration.ps1` | `$Global:OBZSettings` | Konfiguracija OBZ: URL, DisplayNameOverrides, download folder, timeout/retry, TLS1.2. |
+| `Core\OBZ\OBZApplicationDatabase.ps1` | `Set-OBZApplicationDatabase`, `Get-OBZApplicationDatabase` | Keširanje i dohvatanje OBZ aplikacijske baze podataka. |
+| `Core\OBZ\OBZApplicationProvider.ps1` | `Get-OBZInstallerLinks`, `Update-OBZApplicationDatabase`, `Get-OBZApplication`, `Get-OBZApplicationById` | Dinamičko otkrivanje OBZ aplikacija sa mrežnog direktorijuma. |
+| `Core\OBZ\OBZInstaller.ps1` | `Install-OBZApplication` | Download i pokretanje OBZ instalera (nezavisno od standardnog engine-a). |
+| `Core\OBZ\OBZSilentInstaller.ps1` | Silent install helpers | Silent installation utilities za OBZ aplikacije. |
+| `Core\OBZ\OBZWinget.ps1` | WinGet support | WinGet availability check, public/private app install, manifest generation. |
 
 ## Baza programa (`DATABASE`)
 
 - `DATABASE\ProgramDatabase.ps1`: učitava sve `.ps1` definicije iz `DATABASE\Installers\` i puni `$Global:Apps`.
 - `Core\ProgramDatabase.ps1`: wrapper koji poziva `DATABASE\ProgramDatabase.ps1`.
-- Kategorije u `DATABASE\Installers\`: `Compression.ps1`, `Development.ps1`, `Media.ps1`, `Messaging.ps1`, `Office.ps1`, `Utilities.ps1`, `WebBrowsers.ps1`.
+- Kategorije u `DATABASE\Installers\`: `Compression.ps1`, `Development.ps1`, `Media.ps1`, `Messaging.ps1`, `Office.ps1`, `Utilities.ps1`, `WebBrowsers.ps1`, `Programs.ps1`.
 
 ## GUI (WinForms, MVC stil)
 
@@ -228,15 +251,20 @@ Novi **Installation Manager** (`GUI\OtherWindows\ProfileInstaller.ps1`) omoguća
 
 - `DATA\Photos\`: wallpaper slike (`.jpg`).
 - `DATA\Profiles\CustomProfiles.json`: custom user profiles (JSON) – kreira se automatski.
+- `DATA\Koncepti\`: konceptne datoteke (Prvi/Drugi/Treći/Četvrti/Peti Koncept.txt).
 - `Logs\`: runtime logovi (`main.log`, `Activity.log`, `Errors.log`, `Installation.log`, `InstallationHistory.log`, `Uninstall.log`) i managed store (`ManagedPrograms.json`, po potrebi). Pojedinačni instalacijski logovi (npr. `Google_Chrome.log`) nastaju po aplikaciji.
+- `logs\LogsForApp\ManagedPrograms.json`: duplicate managed store za uninstaller.
 - `START\Logs\`: log folder za START tok.
 
 ## OBZ dodatak (special addon)
 
 - **`Core\OBZ\`** – samostalni (independent) modul koji dinamički otkriva i instalira OBZ aplikacije sa mrežnog direktorijuma `http://192.168.254.22/instalacije/`. Ne mijenja standardni installer config.
 - **`Core\OBZ\OBZConfiguration.ps1`** – podešava `$Global:OBZSettings`: URL direktorijuma, nazivi prikaza (DisplayNameOverrides: OBZ32OcsPackage/OBZ64OcsPackage → "OCS Inventory NG Agent"), poruke, download folder (`DATABASE\OBZ\Downloads`), timeout/retry (DownloadTimeoutSeconds=60, DownloadRetries=2, RetryDelaySeconds=3, ServerTimeoutSeconds=30, RequestTimeoutSeconds=60), TLS1.2.
+- **`Core\OBZ\OBZApplicationDatabase.ps1`** – `Set-OBZApplicationDatabase`, `Get-OBZApplicationDatabase` (keširanje i dohvatanje OBZ aplikacijske baze).
 - **`Core\OBZ\OBZApplicationProvider.ps1`** – `Get-OBZInstallerLinks` (parsira HTML listing, izvlači .exe linkove), `Update-OBZApplicationDatabase` (dohvata listu sa servera, kešira u `Set-OBZApplicationDatabase`), `Get-OBZApplication`, `Get-OBZApplicationById`. Prikazuje poruke: server nedostupan / nema aplikacija / učitavanje.
 - **`Core\OBZ\OBZInstaller.ps1`** – `Install-OBZApplication -Id` (download + pokretanje instalera), nezavisno od standardnog engine-a.
+- **`Core\OBZ\OBZSilentInstaller.ps1`** – Silent installation utilities za OBZ aplikacije.
+- **`Core\OBZ\OBZWinget.ps1`** – Optional WinGet support: availability check, public app install (e.g. Google Chrome), local manifest generation for private OBZ apps with SHA256, and private app install via manifest. WinGet is not a mandatory prerequisite; OBZ flow continues when unavailable.
 - **Integracija GUI:** `GUI\OtherWindows\AppsInstaller.ps1` i `ProfileInstaller.ps1` učitavaju OBZ backend opcionalno (try/catch, ne pada ako server nedostupan). OBZ aplikacije se prikazuju u zasebnoj sekciji "OBZ APPLICATIONS" sa dugmetom "Refresh OBZ"; ako nema aplikacija prikazuje `NoApplicationsAvailable`.
 - **Profili:** aplikacije se referenciraju kao `{ AppId, Source="OBZ", Name }` (pored Standard). `ProfileController.Resolve-ProfileApplications` razrješava OBZ reference preko `Get-OBZApplicationById` u trenutku učitavanja/instalacije; nedostupne OBZ aplikacije se jasno prijavljuju (`UnavailableOBZ`).
 - **Instalacija profila:** OBZ aplikacije se instaliraju preko `Install-OBZApplication -Id`, standardne preko `Install-OneApp`.
@@ -249,8 +277,3 @@ Novi **Installation Manager** (`GUI\OtherWindows\ProfileInstaller.ps1`) omoguća
 - Deinstalacija je dostupna kroz GUI **Apps Installer** (Uninstall mod) i funkcije `Core\Uninstallers\Uninstaller.ps1`.
 - `Linux\install.ps1` i `MacOS\install.ps1` su prazni placeholderi.
 - `START\PinkSetup.ps1` opcija 5 ("Complete Installation") poziva `GUI\ProgramInstaller.ps1`, koji nije prisutan u projektu.
-
-## OBZ WinGet integration
-
-- Core\OBZ\OBZWinget.ps1 provides optional WinGet support: availability check, public app install (e.g. Google Chrome), local manifest generation for private OBZ apps with SHA256, and private app install via manifest. WinGet is not a mandatory prerequisite; OBZ flow continues when unavailable.
-

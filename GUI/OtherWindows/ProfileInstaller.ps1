@@ -442,6 +442,17 @@ function global:Get-SelectedEditorApplications {
                 }
             }
         }
+        if ($tag -is [hashtable] -or $tag -is [System.Collections.IDictionary]) {
+            $num = $tag['Number']
+            $name = $tag['Name']
+            if (-not [string]::IsNullOrWhiteSpace([string]$num)) {
+                $refs += [PSCustomObject]@{
+                    AppId  = [string]$num
+                    Source = "Standard"
+                    Name   = [string]$name
+                }
+            }
+        }
         elseif ($tag.PSObject.Properties['Number']) {
             $refs += [PSCustomObject]@{
                 AppId  = [string]$tag.Number
