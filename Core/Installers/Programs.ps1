@@ -12,7 +12,7 @@ $InstallerModuleFiles = @(
     "06_InstallApplication.ps1"
 )
 
-$InstallerHelpersPath = Join-Path (Split-Path $PSScriptRoot -Parent) "InstallerHelpers.ps1"
+$UiHelpersPath = Join-Path (Split-Path $PSScriptRoot -Parent) "UiHelpers.ps1"
 
 # ==========================================
 # VALIDATE MODULE FILES
@@ -31,12 +31,20 @@ if (-not (Test-Path -LiteralPath $InstallerHelpersPath -PathType Leaf)) {
     throw "Required installer helper not found: $InstallerHelpersPath"
 }
 
+if (-not (Test-Path -LiteralPath $UiHelpersPath -PathType Leaf)) {
+    throw "Required UI helper not found: $UiHelpersPath"
+}
+
 # ==========================================
 # LOAD SHARED CORE HELPERS
 # ==========================================
 
 if (-not (Get-Command Invoke-InstallCooldown -ErrorAction SilentlyContinue)) {
     . $InstallerHelpersPath
+}
+
+if (-not (Get-Command Invoke-UiRefresh -ErrorAction SilentlyContinue)) {
+    . $UiHelpersPath
 }
 
 # ==========================================

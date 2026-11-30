@@ -13,7 +13,7 @@ $UninstallerModuleFiles = @(
     "07_UninstallLogging.ps1"
 )
 
-$UninstallerHelpersPath = Join-Path (Split-Path $PSScriptRoot -Parent) "InstallerHelpers.ps1"
+$UiHelpersPath = Join-Path (Split-Path $PSScriptRoot -Parent) "UiHelpers.ps1"
 
 # ==========================================
 # VALIDATE MODULE FILES
@@ -32,12 +32,20 @@ if (-not (Test-Path -LiteralPath $UninstallerHelpersPath -PathType Leaf)) {
     throw "Required installer helper not found: $UninstallerHelpersPath"
 }
 
+if (-not (Test-Path -LiteralPath $UiHelpersPath -PathType Leaf)) {
+    throw "Required UI helper not found: $UiHelpersPath"
+}
+
 # ==========================================
 # LOAD SHARED CORE HELPERS
 # ==========================================
 
 if (-not (Get-Command Invoke-InstallCooldown -ErrorAction SilentlyContinue)) {
     . $UninstallerHelpersPath
+}
+
+if (-not (Get-Command Invoke-UiRefresh -ErrorAction SilentlyContinue)) {
+    . $UiHelpersPath
 }
 
 # ==========================================
