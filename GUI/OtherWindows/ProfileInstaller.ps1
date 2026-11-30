@@ -449,6 +449,13 @@ function global:Get-SelectedEditorApplications {
                 Name   = [string]$tag.Name
             }
         }
+        elseif ($tag.PSObject.Properties['Id']) {
+            $refs += [PSCustomObject]@{
+                AppId  = [string]$tag.Id
+                Source = "Standard"
+                Name   = [string]$tag.Name
+            }
+        }
     }
 
     # De-duplicate by Source + AppId (stable identity).
