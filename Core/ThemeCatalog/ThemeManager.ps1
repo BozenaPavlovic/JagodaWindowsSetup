@@ -4,7 +4,7 @@ $script:ThemeManagerBase = $PSScriptRoot
 if ([string]::IsNullOrWhiteSpace($script:ThemeManagerBase) -and $MyInvocation.MyCommand.Path) {
     $script:ThemeManagerBase = Split-Path -Parent $MyInvocation.MyCommand.Path
 }
-$script:StrawberryProjectRoot = if ($script:ThemeManagerBase) { Split-Path $script:ThemeManagerBase -Parent } else { $null }
+$script:StrawberryProjectRoot = if ($script:ThemeManagerBase) { Split-Path (Split-Path $script:ThemeManagerBase -Parent) -Parent } else { $null }
 if (-not $script:ThemeBackendInitializedOS) { $script:ThemeBackendInitializedOS = $null }
 
 function global:Get-ThemeCatalog {
@@ -42,7 +42,7 @@ function global:Initialize-ThemeBackend {
     if (!(Test-Path -LiteralPath $enginePath)) { throw "Theme engine not found: $enginePath" }
     . $enginePath
 
-    if (-not $script:StrawberryProjectRoot) { $script:StrawberryProjectRoot = Split-Path $base -Parent }
+    if (-not $script:StrawberryProjectRoot) { $script:StrawberryProjectRoot = Split-Path (Split-Path $base -Parent) -Parent }
 
     if ([string]::IsNullOrWhiteSpace($OS)) { $OS = Get-TargetThemeOS }
     $script:ThemeBackendInitializedOS = $OS
