@@ -61,7 +61,7 @@ function Install-WithWinget {
 
     if (-not $logFolder) {
         $projectRoot = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
-        $logFolder = Join-Path $projectRoot "Logs"
+        $logFolder = Join-Path $projectRoot "logs\LogsForApp"
     }
 
     $logFile = Join-Path $logFolder (

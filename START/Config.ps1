@@ -27,7 +27,7 @@ $Global:PinkConfig = @{
 
     CacheFolder = Join-Path $Global:PinkWork "Cache"
 
-    LogFolder = Join-Path $Global:PinkRoot "Logs"
+    LogFolder = Join-Path (Split-Path $Global:PinkRoot -Parent) "logs\LogsForWinget"
 
     WallpaperURL = "https://www.fabmood.com/wp-content/uploads/2026/03/Cute-Pink-Strawberry-Desktop-Wallpaper-Kawaii-Aesthetic-Laptop-Background.jpg"
 }

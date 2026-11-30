@@ -6,3 +6,6 @@
 
 # OBZ downloaded installers
 DATA/OBZ/Downloads/
+
+# User-specific profiles
+DATA/Profiles/CustomProfiles.json

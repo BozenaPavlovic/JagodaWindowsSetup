@@ -26,4 +26,4 @@ function Get-ProjectRoot {
 $Global:ProjectRoot = Get-ProjectRoot $PSScriptRoot
 $Global:DataFolder = Join-Path $Global:ProjectRoot "DATA"
 $Global:PhotosFolder = Join-Path $Global:DataFolder "Photos"
-$Global:LogsFolder = Join-Path $Global:ProjectRoot "Logs"
+$Global:LogsFolder = Join-Path $Global:ProjectRoot "logs\LogsForApp"

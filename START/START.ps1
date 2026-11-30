@@ -54,7 +54,7 @@ try {
     }
 
     # Check USB/project write access
-    $TestFile = Join-Path $Root "Logs\write-test.tmp"
+    $TestFile = Join-Path $Root "logs\LogsForApp\write-test.tmp"
 
     try {
         New-Item -Path $TestFile -ItemType File -Force |
