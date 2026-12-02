@@ -1,0 +1,102 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Log Viewer - Strawberry Windows Setup"
+        Height="500"
+        Width="700"
+        MinHeight="350"
+        MinWidth="500"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource BackgroundBrush}"
+        FontFamily="{DynamicResource DefaultFontFamily}"
+        FontSize="{DynamicResource FontSizeBase}"
+        Foreground="{DynamicResource TextPrimaryBrush}">
+
+    <Grid Margin="{DynamicResource PaddingLG}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- ==========================================
+             HEADER
+             ========================================== -->
+        <Border Grid.Row="0" Margin="0,0,0,20">
+            <StackPanel Orientation="Vertical">
+                <TextBlock Text="INSTALLATION LOGS"
+                           Style="{DynamicResource HeadingTextBlock}"
+                           Margin="0,0,0,8" />
+                <TextBlock Text="View and refresh installation log files."
+                           Style="{DynamicResource CaptionTextBlock}" />
+            </StackPanel>
+        </Border>
+
+        <!-- ==========================================
+             CONTENT CARD
+             ========================================== -->
+        <Border Grid.Row="1"
+                Style="{DynamicResource CardStyle}"
+                Background="{DynamicResource SurfaceBrush}"
+                Padding="24">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- Log selector row -->
+                <Grid Grid.Row="0" Margin="0,0,0,16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Column="0"
+                               Text="Select log file:"
+                               Style="{DynamicResource BodyTextBlock}"
+                               VerticalAlignment="Center"
+                               Margin="0,0,12,0" />
+
+                    <ComboBox x:Name="LogComboBox"
+                              Grid.Column="1"
+                              Background="{DynamicResource ComboBoxBackgroundBrush}"
+                              BorderBrush="{DynamicResource ComboBoxBorderBrush}"
+                              Foreground="{DynamicResource TextPrimaryBrush}"
+                              VerticalAlignment="Center"
+                              Margin="0,0,16,0" />
+
+                    <Button x:Name="RefreshButton"
+                            Grid.Column="2"
+                            Content="Refresh"
+                            Style="{DynamicResource PrimaryButtonStyle}"
+                            Padding="16,8"
+                            VerticalAlignment="Center" />
+
+                    <Button x:Name="CloseButton"
+                            Grid.Column="3"
+                            Content="Close"
+                            Style="{DynamicResource GhostButtonStyle}"
+                            Padding="16,8"
+                            VerticalAlignment="Center" />
+                </Grid>
+
+                <!-- Log content textbox -->
+                <TextBox x:Name="LogTextBox"
+                         Grid.Row="1"
+                         Background="{DynamicResource TextBoxBackgroundBrush}"
+                         BorderBrush="{DynamicResource TextBoxBorderBrush}"
+                         Foreground="{DynamicResource TextPrimaryBrush}"
+                         FontFamily="{DynamicResource MonospaceFontFamily}"
+                         FontSize="{DynamicResource FontSizeSM}"
+                         IsReadOnly="True"
+                         AcceptsReturn="True"
+                         VerticalScrollBarVisibility="Auto"
+                         HorizontalScrollBarVisibility="Auto" />
+            </Grid>
+        </Border>
+
+    </Grid>
+</Window>

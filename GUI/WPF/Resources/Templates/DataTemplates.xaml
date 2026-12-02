@@ -1,0 +1,210 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <!-- ==========================================
+         APPLICATION ITEM TEMPLATE (for Apps Installer)
+         ========================================== -->
+    <DataTemplate x:Key="ApplicationItemTemplate">
+        <Border Style="{StaticResource CardStyle}"
+                Margin="{StaticResource Space1},{StaticResource Space2}"
+                Padding="{StaticResource Space3}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <!-- CheckBox -->
+                <CheckBox Grid.Column="0"
+                          IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                          Style="{StaticResource StandardCheckBoxStyle}"
+                          VerticalAlignment="Center" />
+
+                <!-- App Info -->
+                <StackPanel Grid.Column="1"
+                            Margin="{StaticResource Space3},0,0,0"
+                            VerticalAlignment="Center">
+                    <TextBlock Text="{Binding DisplayName}"
+                               Style="{StaticResource BaseTextBlock}"
+                               FontWeight="{StaticResource FontWeightMedium}"
+                               FontSize="{StaticResource FontSizeBase}" />
+                    <StackPanel Orientation="Horizontal" Margin="0,{StaticResource Space1},0,0">
+                        <TextBlock Text="{Binding Version}"
+                                   Style="{StaticResource CaptionTextBlock}" />
+                        <TextBlock Text=" | "
+                                   Style="{StaticResource CaptionTextBlock}"
+                                   Visibility="{Binding Category, Converter={StaticResource NullToVisibilityConverter}}" />
+                        <TextBlock Text="{Binding Category}"
+                                   Style="{StaticResource CaptionTextBlock}"
+                                   Visibility="{Binding Category, Converter={StaticResource NullToVisibilityConverter}}" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding Description}"
+                               Style="{StaticResource CaptionTextBlock}"
+                               Margin="0,{StaticResource Space1},0,0"
+                               Visibility="{Binding Description, Converter={StaticResource NullToVisibilityConverter}}" />
+                </StackPanel>
+
+                <!-- Badge -->
+                <Border Grid.Column="2"
+                        Background="{StaticResource PrimaryBrush}"
+                        CornerRadius="{StaticResource RadiusFull}"
+                        Padding="{StaticResource Space1},{StaticResource Space1}"
+                        Margin="{StaticResource Space3},0,0,0"
+                        Visibility="{Binding IsOBZ, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <TextBlock Text="OBZ"
+                               Style="{StaticResource CaptionTextBlock}"
+                               Foreground="{StaticResource TextOnPrimaryBrush}"
+                               FontSize="{StaticResource FontSizeXS}"
+                               FontWeight="{StaticResource FontWeightBold}" />
+                </Border>
+            </Grid>
+        </Border>
+    </DataTemplate>
+
+    <!-- ==========================================
+         PROFILE ITEM TEMPLATE (for Profile Installer)
+         ========================================== -->
+    <DataTemplate x:Key="ProfileItemTemplate">
+        <Border Style="{StaticResource CardStyle}"
+                Margin="{StaticResource Space2}"
+                Padding="{StaticResource Space3}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Profile Info -->
+                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Name}"
+                               Style="{StaticResource BaseTextBlock}"
+                               FontWeight="{StaticResource FontWeightSemiBold}"
+                               FontSize="{StaticResource FontSizeLG}" />
+                    <TextBlock>
+                        <Run Text="{Binding ApplicationCount}" />
+                        <Run Text=" applications" />
+                    </TextBlock>
+                </StackPanel>
+
+                <!-- Action Buttons -->
+                <Button Grid.Column="1"
+                        Content="Install"
+                        Style="{StaticResource PrimaryButtonStyle}"
+                        Margin="{StaticResource Space2},0"
+                        Padding="{StaticResource Space3},{StaticResource Space1}"
+                        MinWidth="80"
+                        Tag="{Binding Id}" />
+                <Button Grid.Column="2"
+                        Content="Edit"
+                        Style="{StaticResource SecondaryButtonStyle}"
+                        Margin="{StaticResource Space2},0"
+                        Padding="{StaticResource Space3},{StaticResource Space1}"
+                        MinWidth="70"
+                        Tag="{Binding Id}" />
+                <Button Grid.Column="3"
+                        Content="Delete"
+                        Style="{StaticResource DangerButtonStyle}"
+                        Margin="{StaticResource Space2},0"
+                        Padding="{StaticResource Space3},{StaticResource Space1}"
+                        MinWidth="70"
+                        Tag="{Binding Id}" />
+            </Grid>
+        </Border>
+    </DataTemplate>
+
+    <!-- ==========================================
+         THEME ITEM TEMPLATE (for Theme Manager)
+         ========================================== -->
+    <DataTemplate x:Key="ThemeItemTemplate">
+        <Button Style="{StaticResource MenuButtonStyle}"
+                Tag="{Binding}"
+                HorizontalContentAlignment="Center"
+                Height="50">
+            <Button.Background>
+                <SolidColorBrush Color="{Binding Color}" />
+            </Button.Background>
+            <Button.BorderBrush>
+                <SolidColorBrush Color="{Binding Color}" />
+            </Button.BorderBrush>
+            <TextBlock Text="{Binding Name}"
+                       Style="{StaticResource BaseTextBlock}"
+                       FontWeight="{StaticResource FontWeightMedium}"
+                       FontSize="{StaticResource FontSizeLG}"
+                       Foreground="White" />
+        </Button>
+    </DataTemplate>
+
+    <!-- ==========================================
+         WALLPAPER ITEM TEMPLATE (for Wallpaper Manager)
+         ========================================== -->
+    <DataTemplate x:Key="WallpaperItemTemplate">
+        <Border Style="{StaticResource CardStyle}"
+                Margin="{StaticResource Space2}"
+                Padding="{StaticResource Space2}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border Grid.Column="0"
+                        Width="60" Height="40"
+                        CornerRadius="{StaticResource RadiusSM}"
+                        Background="{StaticResource BorderBrush}">
+                    <Image Source="{Binding ThumbnailPath}"
+                           Stretch="UniformToFill" />
+                </Border>
+                <TextBlock Grid.Column="1"
+                           Text="{Binding Name}"
+                           Style="{StaticResource BaseTextBlock}"
+                           FontWeight="{StaticResource FontWeightMedium}"
+                           VerticalAlignment="Center"
+                           Margin="{StaticResource Space3},0,0,0" />
+            </Grid>
+        </Border>
+    </DataTemplate>
+
+    <!-- ==========================================
+         LOG ENTRY TEMPLATE (for Log Viewer)
+         ========================================== -->
+    <DataTemplate x:Key="LogEntryTemplate">
+        <Border BorderBrush="{StaticResource DividerBrush}"
+                BorderThickness="0,0,0,1"
+                Margin="0,{StaticResource Space1}"
+                Padding="0,{StaticResource Space1}">
+            <StackPanel>
+                <TextBlock>
+                    <Run Text="{Binding Timestamp}"
+                         Style="{StaticResource CaptionTextBlock}" />
+                    <Run Text=" [" />
+                    <Run Text="{Binding Level}"
+                         Foreground="{Binding Level, Converter={StaticResource LogLevelToColorConverter}}" />
+                    <Run Text="]" />
+                    <Run Text=" " />
+                    <Run Text="{Binding Source}"
+                         Style="{StaticResource CaptionTextBlock}"
+                         FontWeight="{StaticResource FontWeightMedium}" />
+                </TextBlock>
+                <TextBlock Text="{Binding Message}"
+                           Style="{StaticResource MonospaceTextBlock}"
+                           Margin="{StaticResource Space3},0,0,0" />
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+
+    <!-- ==========================================
+         CATEGORY HEADER TEMPLATE (for grouped lists)
+         ========================================== -->
+    <DataTemplate x:Key="CategoryHeaderTemplate">
+        <TextBlock Text="{Binding Name}"
+                   Style="{StaticResource BaseTextBlock}"
+                   FontSize="{StaticResource FontSizeLG}"
+                   FontWeight="{StaticResource FontWeightSemiBold}"
+                   Foreground="{StaticResource TextSecondaryBrush}"
+                   Margin="0,{StaticResource Space3},{StaticResource Space3},{StaticResource Space1}" />
+    </DataTemplate>
+
+</ResourceDictionary>

@@ -1,0 +1,83 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Theme Manager - Strawberry Windows Setup"
+        Height="400"
+        Width="420"
+        MinHeight="320"
+        MinWidth="360"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="CanMinimize"
+        Background="{DynamicResource BackgroundBrush}"
+        FontFamily="{DynamicResource DefaultFontFamily}"
+        FontSize="{DynamicResource FontSizeBase}"
+        Foreground="{DynamicResource TextPrimaryBrush}">
+
+    <Grid Margin="{DynamicResource PaddingLG}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- ==========================================
+             HEADER
+             ========================================== -->
+        <Border Grid.Row="0" Margin="0,0,0,20">
+            <StackPanel Orientation="Vertical">
+                <TextBlock Text="SELECT A WINDOWS THEME"
+                           Style="{DynamicResource HeadingTextBlock}"
+                           Margin="0,0,0,8" />
+                <TextBlock Text="Choose and apply a system theme."
+                           Style="{DynamicResource CaptionTextBlock}" />
+            </StackPanel>
+        </Border>
+
+        <!-- ==========================================
+             CONTENT CARD
+             ========================================== -->
+        <Border Grid.Row="1"
+                Style="{DynamicResource CardStyle}"
+                Background="{DynamicResource SurfaceBrush}"
+                Padding="24">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- Theme buttons list -->
+                <ScrollViewer Grid.Row="0"
+                              VerticalScrollBarVisibility="Auto">
+                    <StackPanel x:Name="ThemeButtons"
+                                Orientation="Vertical" />
+                </ScrollViewer>
+
+                <!-- Selected theme label -->
+                <TextBlock x:Name="SelectedThemeLabel"
+                           Grid.Row="1"
+                           Style="{DynamicResource CaptionTextBlock}"
+                           Margin="0,16,0,0" />
+            </Grid>
+        </Border>
+
+        <!-- ==========================================
+             ACTIONS
+             ========================================== -->
+        <Border Grid.Row="2" Margin="0,24,0,0">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="ApplyButton"
+                        Content="Apply Theme"
+                        Style="{DynamicResource PrimaryButtonStyle}"
+                        Padding="24,10"
+                        IsEnabled="False"
+                        Margin="0,0,16,0" />
+
+                <Button x:Name="CloseButton"
+                        Content="Close"
+                        Style="{DynamicResource GhostButtonStyle}"
+                        Padding="24,10" />
+            </StackPanel>
+        </Border>
+
+    </Grid>
+</Window>

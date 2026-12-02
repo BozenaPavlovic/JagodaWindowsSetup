@@ -1,0 +1,40 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <!-- Font Families -->
+    <FontFamily x:Key="DefaultFontFamily">Segoe UI</FontFamily>
+    <FontFamily x:Key="MonospaceFontFamily">Consolas</FontFamily>
+    <FontFamily x:Key="HeadingFontFamily">Segoe UI</FontFamily>
+
+    <!-- Font Sizes -->
+    <sys:Double x:Key="FontSizeXS">10</sys:Double>
+    <sys:Double x:Key="FontSizeSM">11</sys:Double>
+    <sys:Double x:Key="FontSizeBase">12</sys:Double>
+    <sys:Double x:Key="FontSizeMD">13</sys:Double>
+    <sys:Double x:Key="FontSizeLG">14</sys:Double>
+    <sys:Double x:Key="FontSizeXL">16</sys:Double>
+    <sys:Double x:Key="FontSize2XL">20</sys:Double>
+    <sys:Double x:Key="FontSize3XL">24</sys:Double>
+    <sys:Double x:Key="FontSize4XL">28</sys:Double>
+    <sys:Double x:Key="FontSize5XL">32</sys:Double>
+
+    <!-- Font Weights -->
+    <FontWeight x:Key="FontWeightLight">Light</FontWeight>
+    <FontWeight x:Key="FontWeightNormal">Normal</FontWeight>
+    <FontWeight x:Key="FontWeightMedium">Medium</FontWeight>
+    <FontWeight x:Key="FontWeightSemiBold">SemiBold</FontWeight>
+    <FontWeight x:Key="FontWeightBold">Bold</FontWeight>
+    <FontWeight x:Key="FontWeightExtraBold">ExtraBold</FontWeight>
+
+    <!-- Line Heights -->
+    <sys:Double x:Key="LineHeightTight">1.25</sys:Double>
+    <sys:Double x:Key="LineHeightNormal">1.5</sys:Double>
+    <sys:Double x:Key="LineHeightRelaxed">1.75</sys:Double>
+
+    <!-- Letter Spacing -->
+    <sys:Double x:Key="LetterSpacingTight">-0.02</sys:Double>
+    <sys:Double x:Key="LetterSpacingNormal">0</sys:Double>
+    <sys:Double x:Key="LetterSpacingWide">0.02</sys:Double>
+
+</ResourceDictionary>

@@ -1,0 +1,235 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib"
+                    xmlns:local="clr-namespace:JagodaWindowsSetup.WPF.Converters;assembly=JagodaWindowsSetup.WPF.Converters">
+
+    <!-- ==========================================
+         TYPOGRAPHY TOKENS
+         ========================================== -->
+    <FontFamily x:Key="DefaultFontFamily">Segoe UI</FontFamily>
+    <FontFamily x:Key="MonospaceFontFamily">Consolas</FontFamily>
+    <sys:Double x:Key="FontSizeXS">10</sys:Double>
+    <sys:Double x:Key="FontSizeSM">11</sys:Double>
+    <sys:Double x:Key="FontSizeBase">12</sys:Double>
+    <sys:Double x:Key="FontSizeMD">13</sys:Double>
+    <sys:Double x:Key="FontSizeLG">14</sys:Double>
+    <sys:Double x:Key="FontSizeXL">16</sys:Double>
+    <sys:Double x:Key="FontSize2XL">20</sys:Double>
+    <sys:Double x:Key="FontSize3XL">24</sys:Double>
+    <sys:Double x:Key="FontSize4XL">28</sys:Double>
+    <FontWeight x:Key="FontWeightLight">Light</FontWeight>
+    <FontWeight x:Key="FontWeightNormal">Normal</FontWeight>
+    <FontWeight x:Key="FontWeightMedium">Medium</FontWeight>
+    <FontWeight x:Key="FontWeightSemiBold">SemiBold</FontWeight>
+    <FontWeight x:Key="FontWeightBold">Bold</FontWeight>
+    <sys:Double x:Key="LineHeightNormal">1.5</sys:Double>
+
+    <!-- ==========================================
+         SPACING TOKENS
+         ========================================== -->
+    <sys:Double x:Key="Space1">4</sys:Double>
+    <sys:Double x:Key="Space2">8</sys:Double>
+    <sys:Double x:Key="Space3">12</sys:Double>
+    <sys:Double x:Key="Space4">16</sys:Double>
+    <sys:Double x:Key="Space5">20</sys:Double>
+    <Thickness x:Key="PaddingXS">4</Thickness>
+    <Thickness x:Key="PaddingSM">8</Thickness>
+    <Thickness x:Key="PaddingMD">12</Thickness>
+    <Thickness x:Key="PaddingLG">16</Thickness>
+    <Thickness x:Key="PaddingXL">20</Thickness>
+    <CornerRadius x:Key="RadiusMD">4</CornerRadius>
+    <CornerRadius x:Key="RadiusSM">3</CornerRadius>
+    <CornerRadius x:Key="RadiusFull">9999</CornerRadius>
+
+    <!-- ==========================================
+         CONVERTERS
+         ========================================== -->
+    <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+    <local:NullToVisibilityConverter x:Key="NullToVisibilityConverter" />
+    <local:LogLevelToColorConverter x:Key="LogLevelToColorConverter" />
+    <local:BooleanInverter x:Key="BooleanInverter" />
+    <local:EqualityToVisibilityConverter x:Key="EqualityToVisibilityConverter" />
+    <local:StringFormatConverter x:Key="StringFormatConverter" />
+    <local:EnumToBooleanConverter x:Key="EnumToBooleanConverter" />
+    <local:AndMultiConverter x:Key="AndMultiConverter" />
+    <local:OrMultiConverter x:Key="OrMultiConverter" />
+    <local:InverseBooleanToVisibilityConverter x:Key="InverseBooleanToVisibilityConverter" />
+
+    <!-- ==========================================
+         BUTTON TEMPLATE (references theme brushes via DynamicResource)
+         ========================================== -->
+    <ControlTemplate x:Key="BaseButtonTemplate" TargetType="Button">
+        <Border x:Name="Border"
+                Background="{TemplateBinding Background}"
+                BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}"
+                CornerRadius="{StaticResource RadiusMD}"
+                SnapsToDevicePixels="True">
+            <Grid>
+<Rectangle x:Name="HoverOverlay"
+                           Fill="{DynamicResource HoverOverlayBrush}"
+                           Visibility="Collapsed"
+                           RadiusX="4"
+                           RadiusY="4" />
+                 <Rectangle x:Name="PressedOverlay"
+                            Fill="{DynamicResource PressedOverlayBrush}"
+                            Visibility="Collapsed"
+                            RadiusX="4"
+                            RadiusY="4" />
+                 <Rectangle x:Name="DisabledOverlay"
+                            Fill="{DynamicResource DisabledOverlayBrush}"
+                            Visibility="Collapsed"
+                            RadiusX="4"
+                            RadiusY="4" />
+                <Border x:Name="FocusRing"
+                        BorderBrush="{DynamicResource FocusBrush}"
+                        BorderThickness="0"
+                        CornerRadius="{StaticResource RadiusMD}"
+                        IsHitTestVisible="False"
+                        Opacity="0" />
+                <ContentPresenter x:Name="Content"
+                                  HorizontalAlignment="Center"
+                                  VerticalAlignment="Center"
+                                  Margin="{TemplateBinding Padding}"
+                                  RecognizesAccessKey="True" />
+            </Grid>
+        </Border>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="HoverOverlay" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="PressedOverlay" Property="Visibility" Value="Visible" />
+                <Setter TargetName="HoverOverlay" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="DisabledOverlay" Property="Visibility" Value="Visible" />
+                <Setter TargetName="HoverOverlay" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="PressedOverlay" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+            <Trigger Property="IsFocused" Value="True">
+                <Setter TargetName="FocusRing" Property="BorderThickness" Value="2" />
+                <Setter TargetName="FocusRing" Property="Opacity" Value="1" />
+                <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource FocusBrush}" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <Style x:Key="BaseButtonStyle" TargetType="Button">
+        <Setter Property="FontFamily" Value="{StaticResource DefaultFontFamily}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBase}" />
+        <Setter Property="FontWeight" Value="{StaticResource FontWeightMedium}" />
+        <Setter Property="Padding" Value="16,12" />
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="MinWidth" Value="80" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template" Value="{StaticResource BaseButtonTemplate}" />
+    </Style>
+
+    <Style x:Key="MenuButtonStyle" TargetType="Button" BasedOn="{StaticResource BaseButtonStyle}">
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="MinHeight" Value="48" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeLG}" />
+        <Setter Property="FontWeight" Value="{StaticResource FontWeightMedium}" />
+    </Style>
+
+    <Style x:Key="PrimaryButtonStyle" TargetType="Button" BasedOn="{StaticResource BaseButtonStyle}">
+        <Setter Property="Background" Value="{DynamicResource ButtonPrimaryBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ButtonPrimaryBackgroundBrush}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Foreground" Value="{DynamicResource TextOnPrimaryBrush}" />
+    </Style>
+
+    <Style x:Key="DangerButtonStyle" TargetType="Button" BasedOn="{StaticResource BaseButtonStyle}">
+        <Setter Property="Background" Value="{DynamicResource ButtonDangerBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ButtonDangerBackgroundBrush}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Foreground" Value="{DynamicResource TextOnPrimaryBrush}" />
+    </Style>
+
+    <Style x:Key="GhostButtonStyle" TargetType="Button" BasedOn="{StaticResource BaseButtonStyle}">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}" />
+    </Style>
+
+    <!-- ==========================================
+         TEXT BLOCK STYLES
+         ========================================== -->
+    <Style x:Key="BaseTextBlock" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource DefaultFontFamily}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBase}" />
+        <Setter Property="FontWeight" Value="{StaticResource FontWeightNormal}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <Style x:Key="TitleTextBlock" TargetType="TextBlock" BasedOn="{StaticResource BaseTextBlock}">
+        <Setter Property="FontSize" Value="{StaticResource FontSize4XL}" />
+        <Setter Property="FontWeight" Value="{StaticResource FontWeightBold}" />
+        <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}" />
+    </Style>
+
+    <Style x:Key="HeadingTextBlock" TargetType="TextBlock" BasedOn="{StaticResource BaseTextBlock}">
+        <Setter Property="FontSize" Value="{StaticResource FontSize2XL}" />
+        <Setter Property="FontWeight" Value="{StaticResource FontWeightSemiBold}" />
+        <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}" />
+    </Style>
+
+    <Style x:Key="SubtitleTextBlock" TargetType="TextBlock" BasedOn="{StaticResource BaseTextBlock}">
+        <Setter Property="FontSize" Value="{StaticResource FontSizeMD}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+    </Style>
+
+    <Style x:Key="CaptionTextBlock" TargetType="TextBlock" BasedOn="{StaticResource BaseTextBlock}">
+        <Setter Property="FontSize" Value="{StaticResource FontSizeXS}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextTertiaryBrush}" />
+    </Style>
+
+    <Style x:Key="BodyTextBlock" TargetType="TextBlock" BasedOn="{StaticResource BaseTextBlock}">
+        <Setter Property="LineHeight" Value="{StaticResource LineHeightNormal}" />
+    </Style>
+
+    <Style x:Key="MonospaceTextBlock" TargetType="TextBlock" BasedOn="{StaticResource BaseTextBlock}">
+        <Setter Property="FontFamily" Value="{StaticResource MonospaceFontFamily}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeSM}" />
+    </Style>
+
+    <Style x:Key="LinkTextBlock" TargetType="TextBlock" BasedOn="{StaticResource BaseTextBlock}">
+        <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}" />
+        <Setter Property="TextDecorations" Value="Underline" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+
+    <!-- ==========================================
+         CARD & PANEL STYLES
+         ========================================== -->
+    <Style x:Key="CardStyle" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusMD}" />
+        <Setter Property="Padding" Value="16" />
+    </Style>
+
+    <Style x:Key="InfoPanelStyle" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource InfoPanelBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusMD}" />
+        <Setter Property="Padding" Value="16" />
+    </Style>
+
+    <!-- ==========================================
+         WINDOW BASE STYLE
+         ========================================== -->
+    <Style x:Key="BaseWindowStyle" TargetType="Window">
+        <Setter Property="FontFamily" Value="{StaticResource DefaultFontFamily}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBase}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+        <Setter Property="Background" Value="{DynamicResource BackgroundBrush}" />
+    </Style>
+
+</ResourceDictionary>

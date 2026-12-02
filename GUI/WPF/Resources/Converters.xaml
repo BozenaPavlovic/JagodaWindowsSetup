@@ -1,0 +1,19 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:local="clr-namespace:JagodaWindowsSetup.WPF.Converters;assembly=JagodaWindowsSetup.WPF.Converters">
+
+    <!-- Built-in WPF converter -->
+    <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+
+    <!-- Custom converters from JagodaWindowsSetup.WPF.Converters.dll -->
+    <local:NullToVisibilityConverter x:Key="NullToVisibilityConverter" />
+    <local:LogLevelToColorConverter x:Key="LogLevelToColorConverter" />
+    <local:BooleanInverter x:Key="BooleanInverter" />
+    <local:EqualityToVisibilityConverter x:Key="EqualityToVisibilityConverter" />
+    <local:StringFormatConverter x:Key="StringFormatConverter" />
+    <local:EnumToBooleanConverter x:Key="EnumToBooleanConverter" />
+    <local:AndMultiConverter x:Key="AndMultiConverter" />
+    <local:OrMultiConverter x:Key="OrMultiConverter" />
+    <local:InverseBooleanToVisibilityConverter x:Key="InverseBooleanToVisibilityConverter" />
+
+</ResourceDictionary>
