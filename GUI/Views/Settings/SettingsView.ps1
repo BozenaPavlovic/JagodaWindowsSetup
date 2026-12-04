@@ -1,12 +1,8 @@
 <#
 .SYNOPSIS
     Strawberry Windows - Settings View.
-    Main Settings page.
-    Secondary toolbar below the regular application toolbar.
-    Internal navigation: General, Credits, About, Terms of Use.
+    Placeholder for settings section.
 #>
-
-# Main Settings page with secondary toolbar navigation
 
 function Show-SettingsView {
     param($ContentPanel)

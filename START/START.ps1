@@ -17,9 +17,9 @@ try {
 
     if (-not $isAdmin) {
         Write-Host ""
-        Write-Host "Administrator privileges required. Relaunching elevated..." -ForegroundColor Yellow
-        Start-Process powershell.exe "-NoProfile -ExecutionPolicy Bypass -File `"$PSCommandPath`"" -Verb RunAs
-        exit
+        Write-Host "Running in non-admin mode (GUI only)..." -ForegroundColor Yellow
+        # Start-Process powershell.exe "-NoProfile -ExecutionPolicy Bypass -File `"$PSCommandPath`"" -Verb RunAs
+        # exit
     }
 
     Write-Host ""
@@ -39,7 +39,7 @@ try {
     # Required files
     $RequiredFiles = @(
         "Config.ps1",
-        "..\GUI\MainMenu.ps1"
+        "..\GUI\Core\Application\GUIApplication.ps1"
     )
 
     foreach ($File in $RequiredFiles) {
@@ -79,7 +79,8 @@ try {
     Write-Host "ALL CHECKS PASSED!" -ForegroundColor Green
 
     # Start application
-    & "$Root\..\GUI\MainMenu.ps1"
+    . "$Root\..\GUI\Core\Application\GUIApplication.ps1"
+    Run-GUIApplication
 
 }
 catch {

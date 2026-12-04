@@ -1,0 +1,34 @@
+GUI Icon Library – Attribution and Usage
+Approved Icon Library
+Library: Free Icon Pack – 1800+ Icons
+Creator: Leonid Tsvetkov
+Icon family: Lets Icons
+Source: https://www.figma.com/community/file/886554014393250663/free-icon-pack-1800-icons
+
+License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+License URL: https://creativecommons.org/licenses/by/4.0/
+Usage Instructions for AI
+This is the approved icon library for the JagodaWindowsSetup GUI.
+1. Use icons from this library for the application interface.
+2. Do not randomly substitute icons from other icon libraries.
+3. Maintain a consistent visual style, stroke weight and proportions.
+4. Before creating a new icon, check whether a suitable icon already exists in the exported library assets.
+5. Use descriptive filenames for exported icons.
+6. Keep original icon assets and their attribution information.
+7. Do not invent custom replacements for existing icons.
+8. Custom application branding and original icons designed specifically for JagodaWindowsSetup are separate from this library.
+Icons Actually Used
+Maintain this list as icons are selected and implemented.
+Icon name	Application usage	Source
+To be documented	To be documented	Lets Icons
+Add each actual icon used to this list.
+Attribution
+Icons used in JagodaWindowsSetup are sourced from the Free Icon Pack by Leonid Tsvetkov, published on Figma Community.
+
+Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0).
+
+https://creativecommons.org/licenses/by/4.0/
+
+Source: https://www.figma.com/community/file/886554014393250663/free-icon-pack-1800-icons
+
+Record any modifications made to individual icons where applicable.
