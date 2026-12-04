@@ -3,37 +3,38 @@ GUI/
 ├── Integration/
 │   │
 │   ├── Backend/
-│   │   ├── BackendLoader.ps1
+│   │   ├── GUIBackendLoader.ps1
 │   │   │   # Loads existing backend scripts and dependencies
 │   │   │
-│   │   ├── Apps/
-│   │   │   ├── AppsIntegration.ps1
+│   │   ├── ApplicationManagement/
+│   │   │   ├── ApplicationManagementIntegration.ps1
 │   │   │   │   # Application database, application detection,
 │   │   │   │   # installation and uninstallation
-│   │   │   └── InstallationProgressIntegration.ps1
+│   │   │   └── ApplicationInstallationProgressIntegration.ps1
 │   │   │       # Installation progress, status and results
 │   │   │
-│   │   ├── Profiles/
-│   │   │   └── ProfilesIntegration.ps1
+│   │   ├── ApplicationProfiles/
+│   │   │   └── ApplicationProfilesIntegration.ps1
 │   │   │       # Existing profile functionality:
 │   │   │       # loading, creating, editing, deleting and installing
 │   │   │
-│   │   ├── OBZ/
-│   │   │   └── OBZIntegration.ps1
+│   │   ├── OBZApplicationManagement/
+│   │   │   └── OBZApplicationManagementIntegration.ps1
 │   │   │       # OBZ application database, fetching, refreshing
 │   │   │       # and installing OBZ applications
 │   │   │
-│   │   ├── Themes/
-│   │   │   └── ExistingThemeIntegration.ps1
-│   │   │       # Connection to existing backend theme functionality,
-│   │   │       # where applicable
+│   │   ├── WindowsTheme/
+│   │   │   └── WindowsThemeIntegration.ps1
+│   │   │       # Connects to existing backend Windows theme functionality (Core/ThemeCatalog)
+│   │   │       # Changes Windows system personalization, DWM, accent colour
+│   │   │       # Changes Windows itself — NOT the app's own interface
 │   │   │
-│   │   ├── Wallpapers/
-│   │   │   └── WallpapersIntegration.ps1
+│   │   ├── WallpaperManagement/
+│   │   │   └── WallpaperManagementIntegration.ps1
 │   │   │       # Existing wallpaper loading and selection
 │   │   │
-│   │   ├── Updates/
-│   │   │   └── UpdatesIntegration.ps1
+│   │   ├── ApplicationUpdateManagement/
+│   │   │   └── ApplicationUpdateManagementIntegration.ps1
 │   │   │       # GUI-side connection to the future application update backend
 │   │   │       # Retrieves installed application versions and update availability
 │   │   │       # Requests update checks and individual or bulk updates
@@ -41,139 +42,147 @@ GUI/
 │   │   │       # Does NOT implement update detection, downloading or installation
 │   │   │       # The actual update functionality will be implemented in the backend
 │   │   │
-│   │   ├── Logs/
-│   │   │   └── LogsIntegration.ps1
-│   │   │       # Connects to the existing logging system
-│   │   │       # Retrieves available log files
-│   │   │       # Reads log contents for LogsView
-│   │   │       # Deletes selected log files for LogsSettingsView
+│   │   ├── ApplicationLogs/
+│   │   │   └── ApplicationLogsIntegration.ps1
+│   │   │       # Connects to the existing application logging system
+│   │   │       # Retrieves available application log files
+│   │   │       # Reads log contents for ApplicationLogsView
+│   │   │       # Deletes selected application log files for ApplicationLogsSettingsView
 │   │   │
-│   │   └── System/
+│   │   └── SystemInformation/
 │   │       └── SystemInformationIntegration.ps1
 │   │           # Existing system information functions:
 │   │           # OS, CPU, GPU, RAM, disk, uptime and admin status
 │   │
-│   └── Adapters/
-│       └── BackendResultAdapter.ps1
+│   └── BackendResultAdapters/
+│       └── GUIBackendResultAdapter.ps1
 │           # Normalizes existing backend results for GUI consumption,
 │           # only where different result formats require it
 │
 │
 ├── Core/
 │   ├── Application/
-│   │   ├── GUIApplication.ps1
+│   │   ├── JagodaWindowsSetupGUIApplication.ps1
 │   │   │   # Main GUI application entry point
 │   │   │   # Initialize()
 │   │   │   # Run()
 │   │   │
-│   │   └── GUIInitializer.ps1
+│   │   └── JagodaWindowsSetupGUIInitializer.ps1
 │   │       # Loads GUI classes, services, resources and settings
 │   │       # InitializeServices()
 │   │       # LoadResources()
 │   │       # LoadUserSettings()
 │   │
-│   └── Dependency/
-│       └── ServiceRegistry.ps1
+│   └── GUIDependencyManagement/
+│       └── GUIServiceRegistry.ps1
 │           # Registers and provides shared GUI services
 │           # RegisterService()
 │           # GetService()
 │
 ├── Models/
-│   ├── Navigation/
-│   │   └── NavigationItem.ps1
+│   ├── ApplicationNavigation/
+│   │   └── ApplicationNavigationItem.ps1
 │   │       # Navigation item data: ID, label, icon, target view
 │   │
-│   ├── Settings/
-│   │   ├── GUISettings.ps1
+│   ├── ApplicationSettings/
+│   │   ├── GUIUserSettings.ps1
 │   │   │   # Stores user preferences
-│   │   │   # Language, base theme, accent colour
+│   │   │   # Language, ApplicationTheme mode and ApplicationTheme accent colour
 │   │   │
-│   │   └── FeatureSettings.ps1
+│   │   └── GUIFeatureSettings.ps1
 │   │       # Stores enabled/disabled application features
 │   │       # IsFeatureEnabled()
 │   │       # SetFeatureEnabled()
 │   │
-│   ├── Updates/
-│   │   ├── ApplicationUpdate.ps1
+│   ├── ApplicationUpdateManagement/
+│   │   ├── ApplicationUpdateModel.ps1
 │   │   │   # GUI representation of an application with an available update
 │   │   │   # Application name and icon
 │   │   │   # Installed version and available version
 │   │   │   # Update availability and update method
 │   │   │   # Automatic update support and manual update requirement
 │   │   │
-│   │   └── UpdateStatus.ps1
+│   │   └── ApplicationUpdateStatusModel.ps1
 │   │       # Standardized application update statuses
 │   │       # Up to date, update available, checking, updating,
 │   │       # updated, failed, manual update required,
 │   │       # and update method unavailable
-│   ├── Themes/
-│   │   ├── ThemePalette.ps1
-│   │   │   # Stores colours for the active visual theme
+│   ├── ApplicationTheme/
+│   │   ├── ApplicationThemePalette.ps1
+│   │   │   # Stores colours for the active APPLICATION visual theme (Light/Dark, accent colours, control styling)
+│   │   │   # Changes JagodaWindowsSetup's own interface ONLY — does NOT change Windows system personalization
 │   │   │
-│   │   └── AccentColor.ps1
-│   │       # Stores selected accent colour and its variations
+│   │   └── ApplicationThemeAccentColor.ps1
+│   │       # Stores selected accent colour and its variations for the APPLICATION interface
 │   │
-│   └── Localization/
-│       └── LanguageResource.ps1
+│   ├── WindowsTheme/
+│   │   └── WindowsThemeDefinition.ps1
+│   │       # Represents a Windows SYSTEM theme that changes Windows itself (system personalisation, colours, DWM)
+│   │       # Changes Windows itself — NOT the app's own interface
+│   │
+│   └── ApplicationLocalization/
+│       └── ApplicationLanguageResource.ps1
 │           # Represents language resources and translation keys
 │
 ├── Views/
-│   ├── MainWindow/
-│   │   └── MainWindow.ps1
+│   ├── MainApplicationWindow/
+│   │   └── MainApplicationWindowView.ps1
 │   │       # Main application window and content container
 │   │
-│   ├── Home/
-│   │   └── HomeView.ps1
+│   ├── DashboardHome/
+│   │   └── DashboardHomeView.ps1
 │   │
-│   ├── Profiles/
-│   │   └── ProfilesView.ps1
-│   │       # Displays and manages existing profiles
+│   ├── ApplicationProfiles/
+│   │   └── ApplicationProfilesView.ps1
+│   │       # Displays and manages application profiles
 │   │
-│   ├── Apps/
-│   │   └── AppsView.ps1
-│   │       # Displays application management interface
+│   ├── ApplicationManagement/
+│   │   └── ApplicationManagementView.ps1
+│   │       # Displays installed application management interface
 │   │
-│   ├── Updates/
-│   │   └── UpdatesView.ps1
-│   │       # Main Apps That Need Updates section
+│   ├── ApplicationUpdateManagement/
+│   │   └── ApplicationUpdateManagementView.ps1
+│   │       # Main Application Update Management section (Apps That Need Updates)
 │   │       # Displays applications with available updates
 │   │       # Installed and available application versions
 │   │       # Individual Update buttons
 │   │       # Check for Updates and Update All actions
 │   │       # Update progress and status indicators
 │   │       # Handles empty, loading, failed and unavailable states
-│   ├── Appearance/
-│   │   └── AppearanceView.ps1
-│   │       # Theme and accent colour selection
+│   ├── WindowsTheme/
+│   │   └── WindowsThemeView.ps1
+│   │       # Controls Windows system personalization
+│   │       # Uses WindowsThemeManager and WindowsThemeIntegration
 │   │
-│   ├── Wallpapers/
-│   │   └── WallpapersView.ps1
+│   ├── WallpaperManagement/
+│   │   └── WallpaperManagementView.ps1
 │   │
-│   ├── Logs/
-│   │   └── LogsView.ps1
+│   ├── ApplicationLogs/
+│   │   └── ApplicationLogsView.ps1
 │   │
-│   └── Settings/
-│       ├── SettingsView.ps1
-│       │   # Main Settings page
+│   └── ApplicationSettings/
+│       ├── ApplicationSettingsView.ps1
+│       │   # Main Application Settings page
 │       │   # Secondary toolbar below the regular application toolbar
 │       │   # Internal navigation: General, Credits, About, Terms of Use
 │       │
-│       ├── General/
-│       │   ├── GeneralSettingsView.ps1
-│       │   │   # General application preferences
+│       ├── GeneralApplicationSettings/
+│       │   ├── GeneralApplicationSettingsView.ps1
+│       │   │   # General application preferences and configuration
 │       │   │
-│       │   ├── AppearanceSettingsView.ps1
-│       │   │   # Light, Dark and System theme selection
-│       │   │   # Accent colour picker / colour wheel
+│       │   ├── ApplicationThemeSettingsView.ps1
+│       │   │   # Controls JagodaWindowsSetup's own appearance
+│       │   │   # Light, Dark, System and accent colour
+│       │   │   # Uses ApplicationThemeManager
 │       │   │
-│       │   ├── LanguageSettingsView.ps1
+│       │   ├── ApplicationLanguageSettingsView.ps1
 │       │   │   # Language selection
 │       │   │
-│       │   ├── FeatureSettingsView.ps1
+│       │   ├── GUIFeatureSettingsView.ps1
 │       │   │   # Feature availability checkboxes
 │       │   │   # Enable/disable individual GUI features
 │       │   │
-│       │   └── LogsSettingsView.ps1
+│       │   └── ApplicationLogsSettingsView.ps1
 │       │       # Log management
 │       │       # Display, select and delete individual log files
 │       │       # Confirmation before deletion
@@ -189,167 +198,178 @@ GUI/
 
 │
 ├── Controllers/
-│   ├── MainController.ps1
+│   ├── MainApplicationController.ps1
 │   │   # Coordinates the main application window
 │   │
-│   ├── NavigationController.ps1
+│   ├── ApplicationNavigationController.ps1
 │   │   # Handles navigation between sections
 │   │   # NavigateTo()
 │   │   # GoBack()
 │   │
-│   ├── ProfilesController.ps1
+│   ├── ApplicationProfilesController.ps1
 │   │   # Handles profile-related GUI interactions
 │   │
-│   ├── AppsController.ps1
+│   ├── ApplicationManagementController.ps1
 │   │   # Handles application management GUI interactions
 │   │
-│   ├── UpdatesController.ps1
+│   ├── ApplicationUpdateManagementController.ps1
 │   │   # Handles application update GUI interactions
 │   │   # CheckForUpdates()
 │   │   # UpdateApplication()
 │   │   # UpdateAllApplications()
 │   │   # RefreshUpdateList()
 │   │   # Handles update progress and results received from integration
-│   ├── SettingsController.ps1
+│   ├── ApplicationSettingsController.ps1
 │   │   # Coordinates settings changes
 │   │   # SaveSettings()
 │   │   # ResetSettings()
 │   │
-│   ├── FeatureController.ps1
+│   ├── GUIFeatureController.ps1
 │   │   # Handles feature availability changes
 │   │   # EnableFeature()
 │   │   # DisableFeature()
 │   │   # IsFeatureAvailable()
 │   │   # RefreshFeatureStates()
 │   │
-│   └── LogsSettingsController.ps1
+│   └── ApplicationLogsSettingsController.ps1
 │       # Handles log management actions
 │       # LoadAvailableLogs()
 │       # DeleteSelectedLogs()
 │       # RefreshLogList()
 │
 ├── Services/
-│   ├── Navigation/
-│   │   └── NavigationService.ps1
+│   ├── ApplicationNavigation/
+│   │   └── ApplicationNavigationService.ps1
 │   │       # Manages active views and navigation history
 │   │
-│   ├── Themes/
-│   │   ├── ThemeManager.ps1
-│   │   │   # Applies Light, Dark or System theme
-│   │   # ApplyTheme()
-│   │   # GetCurrentTheme()
+│   ├── ApplicationTheme/
+│   │   ├── ApplicationThemeManager.ps1
+│   │   │   # Applies Light, Dark or System theme to the APPLICATION interface only
+│   │   # ApplyApplicationTheme()
+│   │   # GetCurrentApplicationTheme()
 │   │   │
-│   │   └── AccentColorManager.ps1
-│   │       # Manages custom accent colours
-│   │       # SetAccentColor()
-│   │       # GeneratePalette()
+│   │   └── ApplicationThemeAccentColorManager.ps1
+│   │       # Manages custom accent colours for the APPLICATION interface
+│   │       # SetApplicationThemeAccentColor()
+│   │       # GenerateApplicationThemeAccentPalette()
 │   │
-│   ├── Localization/
-│   │   └── LocalizationManager.ps1
+│   ├── WindowsTheme/
+│   │   └── WindowsThemeManager.ps1
+│   │       # Applies a Windows SYSTEM theme (changes Windows itself)
+│   │       # ApplyWindowsTheme()
+│   │       # GetCurrentWindowsTheme()
+│   │
+│   ├── ApplicationLocalization/
+│   │   └── ApplicationLocalizationManager.ps1
 │   │       # Loads and applies translations
 │   │       # SetLanguage()
 │   │       # GetText()
 │   │       # RefreshLocalizedControls()
 │   │
-│   ├── Animation/
-│   │   └── AnimationManager.ps1
+│   ├── GUIAnimation/
+│   │   └── GUIAnimationManager.ps1
 │   │       # Shared GUI animations
 │   │       # AnimateWidth()
 │   │       # FadeIn()
 │   │       # FadeOut()
 │   │       # SlidePanel()
 │   │
-│   ├── Settings/
-│   │   ├── SettingsManager.ps1
+│   ├── ApplicationSettings/
+│   │   ├── ApplicationSettingsManager.ps1
 │   │   │   # Reads and updates application preferences
 │   │   │   # LoadSettings()
 │   │   │   # SaveSettings()
 │   │   │
-│   │   └── FeatureManager.ps1
+│   │   └── GUIFeatureManager.ps1
 │   │       # Central source of truth for feature availability
 │   │       # IsEnabled()
 │   │       # SetEnabled()
 │   │       # GetAllFeatures()
 │   │       # NotifyFeatureStateChanged()
 │   │
-│   └── Notifications/
-│       └── NotificationService.ps1
+│   └── GUINotifications/
+│       └── GUINotificationService.ps1
 │           # Displays global notifications and feedback
 │           # ShowNotification()
 │           # ShowWarning()
 │           # ShowSuccess()
 │
 ├── Components/
-│   ├── Sidebar/
-│   │   ├── SidebarControl.ps1
+│   ├── MainNavigationSidebar/
+│   │   ├── MainNavigationSidebarControl.ps1
 │   │   │   # Sidebar layout and navigation items
-│   │   └── SidebarItem.ps1
+│   │   └── MainNavigationSidebarItem.ps1
 │   │       # Reusable navigation item
 │   │
-│   ├── Toolbar/
-│   │   └── ToolbarControl.ps1
+│   ├── MainApplicationToolbar/
+│   │   └── MainApplicationToolbarControl.ps1
 │   │       # Shared toolbar across the main application
-│   ├── SettingsNavigation/
-│   │   └── SettingsNavigationControl.ps1
+│   ├── ApplicationSettingsNavigation/
+│   │   └── ApplicationSettingsNavigationControl.ps1
 │   │       # Secondary toolbar displayed below the regular toolbar
-│   │       # Only visible when the Settings section is open
+│   │       # Only visible when the Application Settings section is open
 │   │       # Contains General, Credits, About and Terms of Use
 │   │       # Highlights the currently selected Settings page
 │   │
-│   ├── Buttons/
-│   │   └── StyledButton.ps1
+│   ├── ReusableButtons/
+│   │   └── GUIStyledButton.ps1
 │   │       # Reusable styled button
 │   │
-│   ├── Cards/
-│   │   └── BaseCard.ps1
+│   ├── ReusableCards/
+│   │   └── GUIBaseCard.ps1
 │   │       # Reusable card layout
 │   │
-│   ├── Dialogs/
-│   │   ├── ConfirmationDialog.ps1
-│   │   └── MessageDialog.ps1
+│   ├── ReusableDialogs/
+│   │   ├── GUIConfirmationDialog.ps1
+│   │   └── GUIMessageDialog.ps1
 │   │
-│   └── Notifications/
-│       └── ToastNotification.ps1
+│   └── GUINotifications/
+│       └── GUIToastNotification.ps1
 │           # Reusable notification visual component
 │
 ├── Repositories/
-│   ├── SettingsRepository.ps1
+│   ├── ApplicationSettingsRepository.ps1
 │   │   # Reads and writes persisted GUI settings
 │   │
-│   └── FeatureSettingsRepository.ps1
+│   └── GUIFeatureSettingsRepository.ps1
 │       # Reads and writes enabled/disabled feature states
 │
 ├── Resources/
-│   ├── Icons/
+│   ├── GUIIcons/
 │   │   # Supplied icon pack and custom application icon
 │   │   # Includes icons for the Updates navigation section
 │   │   # and application update statuses
-│   ├── Fonts/
+│   ├── GUIFonts/
 │   │   # Application typography
 │   │
-│   └── Languages/
+│   └── ApplicationLanguageResources/
 │       ├── en.json
 │       └── hr.json
 │           # All user-facing translated text
 │
-├── Themes/
-│   ├── Base/
-│   │   # Shared theme definitions
+├── ApplicationThemeResources/
 │   ├── Light/
-│   │   # Light theme palette
+│   │   # Application Light theme palette (app UI only)
 │   ├── Dark/
-│   │   # Dark theme palette
+│   │   # Application Dark theme palette (app UI only)
 │   └── Accent/
-│       # Accent colour variations and generated palettes
+│       # Application accent colour variations (app UI only)
+├── WindowsThemeResources/
+│   ├── Light/
+│   │   # Windows Light system theme (changes Windows itself)
+│   ├── Dark/
+│   │   # Windows Dark system theme (changes Windows itself)
+│   └── Accent/
+│           # Windows accent colour variations (changes Windows itself)
 │
-├── Utilities/
-│   ├── ColorUtilities.ps1
+├── SharedGUIUtilities/
+│   ├── GUIColorUtilities.ps1
 │   │   # Colour conversion, contrast and palette calculations
-│   ├── ControlUtilities.ps1
+│   ├── GUIControlUtilities.ps1
 │   │   # Shared control helper methods
-│   └── ValidationUtilities.ps1
+│   └── GUIValidationUtilities.ps1
 │       # GUI input validation helpers
 │
-└── Configuration/
+└── GUIConfiguration/
     └── DefaultGUISettings.json
         # Default GUI preferences and feature availability

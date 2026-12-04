@@ -1,0 +1,15 @@
+{
+  "language": "en",
+  "baseTheme": "Light",
+  "accentColor": "#FF69B4",
+  "enableAnimations": true,
+  "enableNotifications": true,
+  "features": {
+    "Updates": true,
+    "Profiles": true,
+    "Apps": true,
+    "Wallpapers": true,
+    "Logs": true,
+    "Appearance": true
+  }
+}

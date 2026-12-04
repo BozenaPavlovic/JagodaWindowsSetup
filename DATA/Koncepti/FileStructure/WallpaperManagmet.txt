@@ -1,0 +1,49 @@
+GUI/
+│
+├── Integration/
+│   └── Backend/
+│       └── WallpaperManagement/
+│           └── WallpaperManagementIntegration.ps1
+│
+├── Models/
+│   └── WallpaperManagement/
+│       ├── WallpaperItem.ps1
+│       ├── WallpaperFolder.ps1
+│       └── WallpaperCollection.ps1
+│
+├── Views/
+│   └── WallpaperManagement/
+│       ├── WallpaperManagementView.ps1
+│       ├── WallpaperGalleryView.ps1
+│       ├── PinnedWallpapersView.ps1
+│       ├── FavoriteWallpapersView.ps1
+│       ├── PopularWallpapersView.ps1
+│       ├── MyWallpapersView.ps1
+│       ├── WallpaperFoldersView.ps1
+│       └── AddWallpaperView.ps1
+│
+├── Controllers/
+│   └── WallpaperManagement/
+│       ├── WallpaperManagementController.ps1
+│       ├── WallpaperGalleryController.ps1
+│       └── WallpaperFolderController.ps1
+│
+├── Services/
+│   └── WallpaperManagement/
+│       ├── WallpaperLibraryService.ps1
+│       ├── WallpaperFavoriteService.ps1
+│       ├── WallpaperPinService.ps1
+│       └── WallpaperFolderService.ps1
+│
+├── Components/
+│   └── WallpaperManagement/
+│       ├── WallpaperCard.ps1
+│       ├── WallpaperPreview.ps1
+│       ├── WallpaperGrid.ps1
+│       ├── WallpaperFolderCard.ps1
+│       └── WallpaperGalleryToolbar.ps1
+│
+└── Repositories/
+    └── WallpaperManagement/
+        ├── WallpaperLibraryRepository.ps1
+        └── WallpaperFolderRepository.ps1

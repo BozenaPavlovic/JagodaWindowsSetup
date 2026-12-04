@@ -1,0 +1,37 @@
+{
+  "language": "hr",
+  "baseTheme": "Light",
+  "accentColor": "#FF69B4",
+  "enableAnimations": true,
+  "enableNotifications": true,
+  "features": {
+    "Updates": true,
+    "Profiles": true,
+    "Apps": true,
+    "Wallpapers": true,
+    "Logs": true,
+    "Appearance": true
+  },
+  "translations": {
+    "app.title": "Jagoda Windows Postavljanje",
+    "welcome": "Dobrodošli u Jagoda Windows Postavljanje",
+    "settings": "Postavke",
+    "updates": "Ažuriranja",
+    "apps": "Aplikacije",
+    "profiles": "Profili",
+    "wallpapers": "Tapeti",
+    "logs": "Zapisi",
+    "appearance": "Izgled",
+    "general": "Opće",
+    "language": "Jezik",
+    "credits": "Autori",
+    "about": "O aplikaciji",
+    "termsOfUse": "Uvijeti korištenja",
+    "updateAvailable": "Ažuriranje dostupno",
+    "upToDate": "Na najnovijoj verziji",
+    "checking": "Provjera...",
+    "updating": "Ažurira se...",
+    "failed": "Neuspjelo",
+    "success": "Uspješno"
+  }
+}
