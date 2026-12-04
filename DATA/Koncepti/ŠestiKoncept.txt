@@ -1,0 +1,355 @@
+GUI/
+│
+├── Integration/
+│   │
+│   ├── Backend/
+│   │   ├── BackendLoader.ps1
+│   │   │   # Loads existing backend scripts and dependencies
+│   │   │
+│   │   ├── Apps/
+│   │   │   ├── AppsIntegration.ps1
+│   │   │   │   # Application database, application detection,
+│   │   │   │   # installation and uninstallation
+│   │   │   └── InstallationProgressIntegration.ps1
+│   │   │       # Installation progress, status and results
+│   │   │
+│   │   ├── Profiles/
+│   │   │   └── ProfilesIntegration.ps1
+│   │   │       # Existing profile functionality:
+│   │   │       # loading, creating, editing, deleting and installing
+│   │   │
+│   │   ├── OBZ/
+│   │   │   └── OBZIntegration.ps1
+│   │   │       # OBZ application database, fetching, refreshing
+│   │   │       # and installing OBZ applications
+│   │   │
+│   │   ├── Themes/
+│   │   │   └── ExistingThemeIntegration.ps1
+│   │   │       # Connection to existing backend theme functionality,
+│   │   │       # where applicable
+│   │   │
+│   │   ├── Wallpapers/
+│   │   │   └── WallpapersIntegration.ps1
+│   │   │       # Existing wallpaper loading and selection
+│   │   │
+│   │   ├── Updates/
+│   │   │   └── UpdatesIntegration.ps1
+│   │   │       # GUI-side connection to the future application update backend
+│   │   │       # Retrieves installed application versions and update availability
+│   │   │       # Requests update checks and individual or bulk updates
+│   │   │       # Receives update progress, statuses and results
+│   │   │       # Does NOT implement update detection, downloading or installation
+│   │   │       # The actual update functionality will be implemented in the backend
+│   │   │
+│   │   ├── Logs/
+│   │   │   └── LogsIntegration.ps1
+│   │   │       # Connects to the existing logging system
+│   │   │       # Retrieves available log files
+│   │   │       # Reads log contents for LogsView
+│   │   │       # Deletes selected log files for LogsSettingsView
+│   │   │
+│   │   └── System/
+│   │       └── SystemInformationIntegration.ps1
+│   │           # Existing system information functions:
+│   │           # OS, CPU, GPU, RAM, disk, uptime and admin status
+│   │
+│   └── Adapters/
+│       └── BackendResultAdapter.ps1
+│           # Normalizes existing backend results for GUI consumption,
+│           # only where different result formats require it
+│
+│
+├── Core/
+│   ├── Application/
+│   │   ├── GUIApplication.ps1
+│   │   │   # Main GUI application entry point
+│   │   │   # Initialize()
+│   │   │   # Run()
+│   │   │
+│   │   └── GUIInitializer.ps1
+│   │       # Loads GUI classes, services, resources and settings
+│   │       # InitializeServices()
+│   │       # LoadResources()
+│   │       # LoadUserSettings()
+│   │
+│   └── Dependency/
+│       └── ServiceRegistry.ps1
+│           # Registers and provides shared GUI services
+│           # RegisterService()
+│           # GetService()
+│
+├── Models/
+│   ├── Navigation/
+│   │   └── NavigationItem.ps1
+│   │       # Navigation item data: ID, label, icon, target view
+│   │
+│   ├── Settings/
+│   │   ├── GUISettings.ps1
+│   │   │   # Stores user preferences
+│   │   │   # Language, base theme, accent colour
+│   │   │
+│   │   └── FeatureSettings.ps1
+│   │       # Stores enabled/disabled application features
+│   │       # IsFeatureEnabled()
+│   │       # SetFeatureEnabled()
+│   │
+│   ├── Updates/
+│   │   ├── ApplicationUpdate.ps1
+│   │   │   # GUI representation of an application with an available update
+│   │   │   # Application name and icon
+│   │   │   # Installed version and available version
+│   │   │   # Update availability and update method
+│   │   │   # Automatic update support and manual update requirement
+│   │   │
+│   │   └── UpdateStatus.ps1
+│   │       # Standardized application update statuses
+│   │       # Up to date, update available, checking, updating,
+│   │       # updated, failed, manual update required,
+│   │       # and update method unavailable
+│   ├── Themes/
+│   │   ├── ThemePalette.ps1
+│   │   │   # Stores colours for the active visual theme
+│   │   │
+│   │   └── AccentColor.ps1
+│   │       # Stores selected accent colour and its variations
+│   │
+│   └── Localization/
+│       └── LanguageResource.ps1
+│           # Represents language resources and translation keys
+│
+├── Views/
+│   ├── MainWindow/
+│   │   └── MainWindow.ps1
+│   │       # Main application window and content container
+│   │
+│   ├── Home/
+│   │   └── HomeView.ps1
+│   │
+│   ├── Profiles/
+│   │   └── ProfilesView.ps1
+│   │       # Displays and manages existing profiles
+│   │
+│   ├── Apps/
+│   │   └── AppsView.ps1
+│   │       # Displays application management interface
+│   │
+│   ├── Updates/
+│   │   └── UpdatesView.ps1
+│   │       # Main Apps That Need Updates section
+│   │       # Displays applications with available updates
+│   │       # Installed and available application versions
+│   │       # Individual Update buttons
+│   │       # Check for Updates and Update All actions
+│   │       # Update progress and status indicators
+│   │       # Handles empty, loading, failed and unavailable states
+│   ├── Appearance/
+│   │   └── AppearanceView.ps1
+│   │       # Theme and accent colour selection
+│   │
+│   ├── Wallpapers/
+│   │   └── WallpapersView.ps1
+│   │
+│   ├── Logs/
+│   │   └── LogsView.ps1
+│   │
+│   └── Settings/
+│       ├── SettingsView.ps1
+│       │   # Main Settings page
+│       │   # Secondary toolbar below the regular application toolbar
+│       │   # Internal navigation: General, Credits, About, Terms of Use
+│       │
+│       ├── General/
+│       │   ├── GeneralSettingsView.ps1
+│       │   │   # General application preferences
+│       │   │
+│       │   ├── AppearanceSettingsView.ps1
+│       │   │   # Light, Dark and System theme selection
+│       │   │   # Accent colour picker / colour wheel
+│       │   │
+│       │   ├── LanguageSettingsView.ps1
+│       │   │   # Language selection
+│       │   │
+│       │   ├── FeatureSettingsView.ps1
+│       │   │   # Feature availability checkboxes
+│       │   │   # Enable/disable individual GUI features
+│       │   │
+│       │   └── LogsSettingsView.ps1
+│       │       # Log management
+│       │       # Display, select and delete individual log files
+│       │       # Confirmation before deletion
+│       │
+│       ├── CreditsView.ps1
+│       │   # Static text placeholder for future credits
+│       │
+│       ├── AboutView.ps1
+│       │   # Static text placeholder for future application information
+│       │
+│       └── TermsOfUseView.ps1
+│           # Static text placeholder for future terms of use
+
+│
+├── Controllers/
+│   ├── MainController.ps1
+│   │   # Coordinates the main application window
+│   │
+│   ├── NavigationController.ps1
+│   │   # Handles navigation between sections
+│   │   # NavigateTo()
+│   │   # GoBack()
+│   │
+│   ├── ProfilesController.ps1
+│   │   # Handles profile-related GUI interactions
+│   │
+│   ├── AppsController.ps1
+│   │   # Handles application management GUI interactions
+│   │
+│   ├── UpdatesController.ps1
+│   │   # Handles application update GUI interactions
+│   │   # CheckForUpdates()
+│   │   # UpdateApplication()
+│   │   # UpdateAllApplications()
+│   │   # RefreshUpdateList()
+│   │   # Handles update progress and results received from integration
+│   ├── SettingsController.ps1
+│   │   # Coordinates settings changes
+│   │   # SaveSettings()
+│   │   # ResetSettings()
+│   │
+│   ├── FeatureController.ps1
+│   │   # Handles feature availability changes
+│   │   # EnableFeature()
+│   │   # DisableFeature()
+│   │   # IsFeatureAvailable()
+│   │   # RefreshFeatureStates()
+│   │
+│   └── LogsSettingsController.ps1
+│       # Handles log management actions
+│       # LoadAvailableLogs()
+│       # DeleteSelectedLogs()
+│       # RefreshLogList()
+│
+├── Services/
+│   ├── Navigation/
+│   │   └── NavigationService.ps1
+│   │       # Manages active views and navigation history
+│   │
+│   ├── Themes/
+│   │   ├── ThemeManager.ps1
+│   │   │   # Applies Light, Dark or System theme
+│   │   # ApplyTheme()
+│   │   # GetCurrentTheme()
+│   │   │
+│   │   └── AccentColorManager.ps1
+│   │       # Manages custom accent colours
+│   │       # SetAccentColor()
+│   │       # GeneratePalette()
+│   │
+│   ├── Localization/
+│   │   └── LocalizationManager.ps1
+│   │       # Loads and applies translations
+│   │       # SetLanguage()
+│   │       # GetText()
+│   │       # RefreshLocalizedControls()
+│   │
+│   ├── Animation/
+│   │   └── AnimationManager.ps1
+│   │       # Shared GUI animations
+│   │       # AnimateWidth()
+│   │       # FadeIn()
+│   │       # FadeOut()
+│   │       # SlidePanel()
+│   │
+│   ├── Settings/
+│   │   ├── SettingsManager.ps1
+│   │   │   # Reads and updates application preferences
+│   │   │   # LoadSettings()
+│   │   │   # SaveSettings()
+│   │   │
+│   │   └── FeatureManager.ps1
+│   │       # Central source of truth for feature availability
+│   │       # IsEnabled()
+│   │       # SetEnabled()
+│   │       # GetAllFeatures()
+│   │       # NotifyFeatureStateChanged()
+│   │
+│   └── Notifications/
+│       └── NotificationService.ps1
+│           # Displays global notifications and feedback
+│           # ShowNotification()
+│           # ShowWarning()
+│           # ShowSuccess()
+│
+├── Components/
+│   ├── Sidebar/
+│   │   ├── SidebarControl.ps1
+│   │   │   # Sidebar layout and navigation items
+│   │   └── SidebarItem.ps1
+│   │       # Reusable navigation item
+│   │
+│   ├── Toolbar/
+│   │   └── ToolbarControl.ps1
+│   │       # Shared toolbar across the main application
+│   ├── SettingsNavigation/
+│   │   └── SettingsNavigationControl.ps1
+│   │       # Secondary toolbar displayed below the regular toolbar
+│   │       # Only visible when the Settings section is open
+│   │       # Contains General, Credits, About and Terms of Use
+│   │       # Highlights the currently selected Settings page
+│   │
+│   ├── Buttons/
+│   │   └── StyledButton.ps1
+│   │       # Reusable styled button
+│   │
+│   ├── Cards/
+│   │   └── BaseCard.ps1
+│   │       # Reusable card layout
+│   │
+│   ├── Dialogs/
+│   │   ├── ConfirmationDialog.ps1
+│   │   └── MessageDialog.ps1
+│   │
+│   └── Notifications/
+│       └── ToastNotification.ps1
+│           # Reusable notification visual component
+│
+├── Repositories/
+│   ├── SettingsRepository.ps1
+│   │   # Reads and writes persisted GUI settings
+│   │
+│   └── FeatureSettingsRepository.ps1
+│       # Reads and writes enabled/disabled feature states
+│
+├── Resources/
+│   ├── Icons/
+│   │   # Supplied icon pack and custom application icon
+│   │   # Includes icons for the Updates navigation section
+│   │   # and application update statuses
+│   ├── Fonts/
+│   │   # Application typography
+│   │
+│   └── Languages/
+│       ├── en.json
+│       └── hr.json
+│           # All user-facing translated text
+│
+├── Themes/
+│   ├── Base/
+│   │   # Shared theme definitions
+│   ├── Light/
+│   │   # Light theme palette
+│   ├── Dark/
+│   │   # Dark theme palette
+│   └── Accent/
+│       # Accent colour variations and generated palettes
+│
+├── Utilities/
+│   ├── ColorUtilities.ps1
+│   │   # Colour conversion, contrast and palette calculations
+│   ├── ControlUtilities.ps1
+│   │   # Shared control helper methods
+│   └── ValidationUtilities.ps1
+│       # GUI input validation helpers
+│
+└── Configuration/
+    └── DefaultGUISettings.json
+        # Default GUI preferences and feature availability

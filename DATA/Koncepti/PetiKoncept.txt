@@ -23,3 +23,6 @@ Index of /instalacije
 [   ]	OBZ32OcsPackage.exe	2026-11-25 09:57	5.6M	 
 [   ]	OBZ64OcsPackage.exe	2026-11-25 09:57	6.1M	 
 Apache/2.4.71 (Debian) Server at 192.168.254.22 Port 80
+
+
+trebala bi dodati još jedan najnoviji prozor i sekciiju ( jedu od noih main sekcija ako što je profile , theme, ) koja se zoave Apps that need update ( zato jer sam nakon testiranaj nakon nekog vremena uočila da nenek aplikacije (nebitno koje ali ono one koje nisu chrome ili tako nešto popularno) mogu odjedom izbaciti popup window koji govor da je veruija ourtadted i treba updat i da ako mi želi mda to automatki se ažurira plai 20 eura godišnje za pro verziju pa mi ja dodoal secion koji nam ogovor koje aplikacije trbaju taj update butno i je da mi napivš dio za gui s vleikilm komentaro šro mi treba za backed jer bakend za taj dio nije još naprivljen 
