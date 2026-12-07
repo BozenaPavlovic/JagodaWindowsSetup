@@ -120,6 +120,23 @@ GUI/
 │   │       # Represents a Windows SYSTEM theme that changes Windows itself (system personalisation, colours, DWM)
 │   │       # Changes Windows itself — NOT the app's own interface
 │   │
+│   ├── GlobalSearch/
+│   │   ├── GlobalSearchQuery.ps1
+│   │   │   # Represents a user's search input with active section context
+│   │   │   # Text, Section, Filters, Timestamp
+│   │   │   # IsEmpty(), GetNormalizedText()
+│   │   │
+│   │   ├── GlobalSearchResult.ps1
+│   │   │   # Represents a standardized search result
+│   │   │   # Section, ItemId, Title, Subtitle, Icon, Score, Action, Metadata
+│   │   │   # HasAction(), InvokeAction()
+│   │   │
+│   │   └── GlobalSearchProvider.ps1
+│   │       # Abstract provider contract for section-specific search
+│   │       # Id, Section
+│   │       # Search(GlobalSearchQuery) -> GlobalSearchResult[]
+│   │       # GetItemDetails(ItemId) -> GlobalSearchResult (optional)
+│   │
 │   └── ApplicationLocalization/
 │       └── ApplicationLanguageResource.ps1
 │           # Represents language resources and translation keys
@@ -274,6 +291,67 @@ GUI/
 │   │       # FadeOut()
 │   │       # SlidePanel()
 │   │
+│   ├── GlobalSearch/
+│   │   ├── GlobalSearchProviderRegistry.ps1
+│   │   │   # Centralized provider registry
+│   │   │   # Register-GlobalSearchProvider(), Get-GlobalSearchProvider()
+│   │   │   # Has-GlobalSearchProvider(), Get-GlobalSearchProviders()
+│   │   │   # Get-GlobalSearchProviderSections(), Get-GlobalSearchProviderCount()
+│   │   │   # Unregister-GlobalSearchProvider(), Clear-GlobalSearchProviderRegistry()
+│   │   │
+│   │   ├── GlobalSearchService.ps1
+│   │   │   # Coordinates providers and executes active-section search
+│   │   │   # Initialize-GlobalSearchService() - registers all 5 providers
+│   │   │   # Search-GlobalSearch(GlobalSearchQuery) - returns GlobalSearchResult[]
+│   │   │   # Is-GlobalSearchServiceInitialized(), Has-GlobalSearchServiceProvider()
+│   │   │   # Get-GlobalSearchServiceProviders(), Get-GlobalSearchServiceSections()
+│   │   │   # Get-GlobalSearchServiceProviderCount()
+│   │   │   # Active-section isolation, empty/null query handling
+│   │   │   # Provider init failures reported, search exceptions caught
+│   │   │
+│   │   └── Providers/
+│   │       ├── AppsSearchProvider.ps1
+│   │       │   # Searches application database (Name, Category, Match, Publisher, WingetID)
+│   │       │   # Prefix > substring ranking, case-insensitive
+│   │       │   # Returns GlobalSearchResult with metadata (WingetID, Category, etc.)
+│   │       │
+│   │       ├── ProfilesSearchProvider.ps1
+│   │       │   # Searches custom profiles (Id, Name, Applications[AppId, Source, Name])
+│   │       │   # Profile name: exact=1.0, prefix=0.9, substring=0.7
+│   │       │   # Contained app name: exact=0.85, prefix=0.8, substring=0.6
+│   │       │   # Profile-name matches rank above app-name matches
+│   │       │   # Deduplicates by ProfileId, returns GlobalSearchResult with metadata
+│   │       │   # Action navigates to Profiles view (no installation)
+│   │       │
+│   │       ├── WallpapersSearchProvider.ps1
+│   │       │   # Searches wallpaper images from DATA/Photos (FileInfo objects)
+│   │       │   # Filename (with ext): exact=1.0, prefix=0.9, substring=0.7
+│   │       │   # Filename (no ext): exact=0.95, prefix=0.85, substring=0.65
+│   │       │   # Case-insensitive, deduplicates by FullPath
+│   │       │   # Returns GlobalSearchResult with metadata (FullPath, FileName, Extension, Length, LastWriteTime)
+│   │       │   # Action navigates to Wallpapers view (no auto-apply)
+│   │       │
+│   │       ├── LogsSearchProvider.ps1
+│   │       │   # Searches log files from Logs folder (FileInfo objects)
+│   │       │   # Filename (with ext): exact=1.0, prefix=0.9, substring=0.7
+│   │       │   # Filename (no ext): exact=0.95, prefix=0.85, substring=0.65
+│   │       │   # Content: exact line=0.6, prefix=0.55, substring=0.45
+│   │       │   # Filename matches rank above content matches
+│   │       │   # Case-insensitive, deduplicates by FullPath
+│   │       │   # Returns GlobalSearchResult with metadata (FullPath, FileName, Extension, Length, LastWriteTime, MatchType, MatchedSnippet)
+│   │       │   # Action navigates to Logs view (no log modification)
+│   │       │   # Reads log content on-demand (no caching/indexing)
+│   │       │
+│   │       ├── SettingsSearchProvider.ps1
+│   │       │   # Searches application settings (Language, Theme, AccentColor, Animations, Notifications)
+│   │       │   # Searches features (Updates, Profiles, Apps, Wallpapers, Logs, Appearance)
+│   │       │   # Searches settings sections (General, Language, ApplicationTheme, Features, Logs, About, Credits, TermsOfUse)
+│   │       │   # Exact=1.0, keyword=0.9, prefix=0.85, subtitle prefix=0.8, keyword prefix=0.75
+│   │       │   # Title substring=0.7, subtitle substring=0.65, keyword substring=0.6
+│   │       │   # Case-insensitive, deduplicates by ItemId
+│   │       │   # Returns GlobalSearchResult with metadata (ItemId, Category, Section)
+│   │       │   # Action navigates to Settings view (no setting modification)
+│   │       │
 │   ├── ApplicationSettings/
 │   │   ├── ApplicationSettingsManager.ps1
 │   │   │   # Reads and updates application preferences
@@ -373,3 +451,19 @@ GUI/
 └── GUIConfiguration/
     └── DefaultGUISettings.json
         # Default GUI preferences and feature availability
+
+Phase 5 � Global Search Service: COMPLETE (lifecycle correction applied; recovery after registry clear verified).
+
+Phase 6 � Global Search Suggestions and Debouncing: COMPLETE. New file: GUI/Services/GlobalSearch/GlobalSearchSuggestionManager.ps1.
+
+Phase 7 � Global Search Dropdown UI: COMPLETE. New file: GUI/Components/GlobalSearch/GlobalSearchDropdown.ps1.
+
+Architectural migration: Global Search backend moved from GUI/ to Core/GlobalSearch/. No obsolete backend files remain under GUI/.
+
+Phase 7 dropdown enhanced with keyboard navigation (Up/Down/Enter/Escape), ApplyTheme, PositionBelow.
+
+Phase 7 verification: keyboard handlers attached to ListBox only; KeyPreview/focus handling not implemented. ApplyTheme uses hardcoded colors, not existing theme system. PositionBelow is manual and not event-driven. Visual verification not performed.
+
+Phase 7 dropdown fixes: Up/Down no activation, Enter activates once, mouse click activates once, Escape closes, BindSearchBar for focus/resize, ApplyTheme accepts color map. Visual verification still not performed.
+
+Dropdown integration readiness: duplicate binding guarded, Cleanup added. Theme integration still uses color map pending theme service colors.
