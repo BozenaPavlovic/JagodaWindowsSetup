@@ -452,18 +452,3 @@ GUI/
     â””â”€â”€ DefaultGUISettings.json
         # Default GUI preferences and feature availability
 
-Phase 5 – Global Search Service: COMPLETE (lifecycle correction applied; recovery after registry clear verified).
-
-Phase 6 – Global Search Suggestions and Debouncing: COMPLETE. New file: GUI/Services/GlobalSearch/GlobalSearchSuggestionManager.ps1.
-
-Phase 7 – Global Search Dropdown UI: COMPLETE. New file: GUI/Components/GlobalSearch/GlobalSearchDropdown.ps1.
-
-Architectural migration: Global Search backend moved from GUI/ to Core/GlobalSearch/. No obsolete backend files remain under GUI/.
-
-Phase 7 dropdown enhanced with keyboard navigation (Up/Down/Enter/Escape), ApplyTheme, PositionBelow.
-
-Phase 7 verification: keyboard handlers attached to ListBox only; KeyPreview/focus handling not implemented. ApplyTheme uses hardcoded colors, not existing theme system. PositionBelow is manual and not event-driven. Visual verification not performed.
-
-Phase 7 dropdown fixes: Up/Down no activation, Enter activates once, mouse click activates once, Escape closes, BindSearchBar for focus/resize, ApplyTheme accepts color map. Visual verification still not performed.
-
-Dropdown integration readiness: duplicate binding guarded, Cleanup added. Theme integration still uses color map pending theme service colors.

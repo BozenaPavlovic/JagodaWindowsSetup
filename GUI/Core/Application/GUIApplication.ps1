@@ -134,20 +134,21 @@ function Initialize-MainWindow {
     Preload-NavigationIcons -Size 24
 
     # Initialize Navigation Rail with navigation and settings handlers
+    $layoutPanelRef = $script:LayoutPanel
     $navRail = New-NavigationRail -Theme "Light" -OnItemClick {
         param($viewName)
         Write-Host "Navigation Rail clicked: $viewName" -ForegroundColor Yellow
         NavigateTo $viewName
     } -OnSettingsClick {
         param($sender, $e)
-        Write-Host "Settings clicked" -ForegroundColor Yellow
+        Write-Host "Settings clicked" -ForegroundColor Gray
         NavigateTo "Settings"
     } -OnExpandCollapseClick {
         param($isExpanded)
         Write-Host "Navigation Rail expanded: $isExpanded" -ForegroundColor Gray
     } -OnWidthChange ({
         param($width)
-        $layoutPanel.ColumnStyles[0].Width = [int]$width
+        $layoutPanelRef.ColumnStyles[0].Width = [int]$width
     }).GetNewClosure()
     # Verify New-NavigationRail returned exactly one Control (not an array)
     if ($navRail -isnot [System.Windows.Forms.Control]) {
