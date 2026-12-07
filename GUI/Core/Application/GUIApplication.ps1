@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Strawberry Windows - New GUI Application Entry Point.
     Main GUI application entry point.
@@ -35,6 +35,12 @@ $guiRoot = Join-Path $script:ProjectRoot "GUI"
 . (Join-Path $guiRoot "Core\Application\GUIInitializer.ps1")
 . (Join-Path $guiRoot "Core\Dependency\ServiceRegistry.ps1")
 
+# Load backend loader
+$backendLoaderPath = Join-Path $guiRoot "Integration\Backend\GUIBackendLoader.ps1"
+if (Test-Path -LiteralPath $backendLoaderPath -PathType Leaf) { . $backendLoaderPath }
+$clsIntegrationPath = Join-Path $guiRoot "Integration\Backend\CustomLinkSources\CustomLinkSourcesIntegration.ps1"
+if (Test-Path -LiteralPath $clsIntegrationPath -PathType Leaf) { . $clsIntegrationPath }
+
 # Load shared components
 $navRailPath = Join-Path $guiRoot "Components\NavigationRail\NavigationRail.ps1"
 $navRailItemPath = Join-Path $guiRoot "Components\NavigationRail\NavRailItem.ps1"
@@ -69,6 +75,7 @@ $viewsRoot = Join-Path $guiRoot "Views"
 $viewFiles = @(
     "Home\HomeView.ps1",
     "Apps\AppsView.ps1",
+    "AddYourLinks\AddYourLinksView.ps1",
     "Profiles\ProfilesView.ps1",
     "Wallpapers\WallpapersView.ps1",
     "Updates\UpdatesView.ps1",

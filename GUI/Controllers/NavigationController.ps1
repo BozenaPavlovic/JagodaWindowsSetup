@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Strawberry Windows - Navigation Controller.
     Handles navigation between views, coordinates NavigationRail state.
@@ -37,6 +37,7 @@ function Initialize-Navigation {
     # Register all views
     Register-View -ViewName "Home" -Loader { Show-HomeView $args[0] }
     Register-View -ViewName "Apps" -Loader { Show-AppsView $args[0] }
+    Register-View -ViewName "AddYourLinks" -Loader { Show-AddYourLinksView $args[0] }
     Register-View -ViewName "Profiles" -Loader { Show-ProfilesView $args[0] }
     Register-View -ViewName "Wallpapers" -Loader { Show-WallpapersView $args[0] }
     Register-View -ViewName "Updates" -Loader { Show-UpdatesView $args[0] }

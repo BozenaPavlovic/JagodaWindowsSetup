@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Strawberry Windows - Navigation Rail component.
     Microsoft Weather-style left navigation rail.
@@ -162,6 +162,7 @@ function New-NavigationRail {
         @{ Id = "Home"; Label = "Home"; Icon = "home"; TargetView = "Home" },
         @{ Id = "Profiles"; Label = "Profiles"; Icon = "profiles"; TargetView = "Profiles" },
         @{ Id = "Apps"; Label = "Apps"; Icon = "apps"; TargetView = "Apps" },
+        @{ Id = "AddYourLinks"; Label = "Add your Links"; Icon = "apps"; TargetView = "AddYourLinks" },
         @{ Id = "Updates"; Label = "Updates"; Icon = "updates"; TargetView = "Updates" },
         @{ Id = "Appearance"; Label = "Appearance"; Icon = "appearance"; TargetView = "Appearance" },
         @{ Id = "Wallpapers"; Label = "Wallpapers"; Icon = "wallpapers"; TargetView = "Wallpapers" },
