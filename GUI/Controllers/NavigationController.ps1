@@ -48,6 +48,19 @@ function Initialize-Navigation {
     Write-Host "Navigation initialized" -ForegroundColor Cyan
 }
 
+# Update the global search bar context for the active section.
+function Update-SearchContext {
+    param([string]$ViewName)
+
+    if (Get-Command Get-ApplicationToolbar -ErrorAction SilentlyContinue) {
+        $toolbar = Get-ApplicationToolbar
+        if ($toolbar) {
+            $searchable = @("Profiles", "Apps", "Wallpapers", "Logs", "Settings") -contains $ViewName
+            $toolbar.SetSearchContext($ViewName, $searchable)
+        }
+    }
+}
+
 # Navigate to a view by name
 function NavigateTo {
     param([string]$ViewName)
@@ -63,6 +76,9 @@ function NavigateTo {
     if ($script:NavRail) {
         $script:NavRail.SetActiveItem($ViewName)
     }
+
+    # Update the global search bar (context-sensitive enable/disable)
+    Update-SearchContext -ViewName $ViewName
 }
 
 # Go back in history
@@ -80,6 +96,10 @@ function GoBack {
     $currentView = Get-ActiveView
     if ($script:NavRail -and $currentView) {
         $script:NavRail.SetActiveItem($currentView)
+    }
+
+    if ($currentView) {
+        Update-SearchContext -ViewName $currentView
     }
 }
 

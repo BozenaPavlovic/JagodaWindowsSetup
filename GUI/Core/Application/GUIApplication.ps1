@@ -73,7 +73,8 @@ $viewFiles = @(
     "Wallpapers\WallpapersView.ps1",
     "Updates\UpdatesView.ps1",
     "Logs\LogsView.ps1",
-    "Appearance\AppearanceView.ps1"
+    "Appearance\AppearanceView.ps1",
+    "Settings\SettingsView.ps1"
 )
 foreach ($viewFile in $viewFiles) {
     $fullPath = Join-Path $viewsRoot $viewFile

@@ -25,6 +25,7 @@ try {
     . "C:\Users\Bozena\Documents\JagodaWindowsSetup\GUI\Core\Application\GUIApplication.ps1"
     Initialize-GUIApplication
     $form = Initialize-MainWindow
+    $form.PerformLayout()
 
     # --- Native title bar ---
     Check "Native title text is STRAWBERRY WINDOWS" ($form.Text -eq "STRAWBERRY WINDOWS")
@@ -43,6 +44,16 @@ try {
     Check "Toggle exists in toolbar" ($null -ne $toggle)
     Check "Toggle is square (48x48)" ($toggle.Width -eq 48 -and $toggle.Height -eq 48)
     Check "Toggle at toolbar left (x == 0)" ($toggle.Location.X -eq 0)
+
+    # --- Global Search Bar (upper-right, fixed) ---
+    $search = $toolbar.SearchBar
+    $searchBox = $toolbar.SearchBox
+    Check "Search bar exists" ($null -ne $search)
+    Check "Search bar size 280x32" ($search.Width -eq 280 -and $search.Height -eq 32)
+    Check "Search bar pinned upper-right" ($search.Location.X -eq ($toolbar.Width - 280 - 12))
+    Check "Search bar vertically centred" ($search.Location.Y -eq 8)
+    Check "Space between toggle and search" (($search.Location.X - ($toggle.Location.X + $toggle.Width)) -gt 0)
+    $searchXBefore = $search.Location.X
 
     # --- Working area ---
     $navRailPanel = Get-NavRailPanel
@@ -90,6 +101,33 @@ try {
     Check "Collapsed width == 64" ($navRail.Width -eq 64)
     Check "Layout column follows (64)" ($layoutPanel.ColumnStyles[0].Width -eq 64)
     Check "Collapsed item width == 48" ($homeItem.Width -eq 48)
+
+    # --- Search bar stays fixed across rail states ---
+    Check "Search bar did not move with rail state" ($search.Location.X -eq $searchXBefore)
+
+    # --- Context-sensitive enable/disable ---
+    Check "Search disabled on Home (default)" (-not $searchBox.Enabled)
+    NavigateTo "Apps"; Pump-Duration 120
+    Check "Search enabled on Apps" ($searchBox.Enabled)
+    $searchBox.Text = "foo"
+    Check "Search text captured" ($toolbar.GetSearchText() -eq "foo")
+    NavigateTo "Home"; Pump-Duration 120
+    Check "Search cleared on section change" ($toolbar.GetSearchText() -eq "")
+    Check "Search disabled on Home" (-not $searchBox.Enabled)
+    NavigateTo "Updates"; Pump-Duration 120
+    Check "Search disabled on Updates" (-not $searchBox.Enabled)
+    NavigateTo "Appearance"; Pump-Duration 120
+    Check "Search disabled on Appearance" (-not $searchBox.Enabled)
+    NavigateTo "Profiles"; Pump-Duration 120
+    Check "Search enabled on Profiles" ($searchBox.Enabled)
+    NavigateTo "Wallpapers"; Pump-Duration 120
+    Check "Search enabled on Wallpapers" ($searchBox.Enabled)
+    NavigateTo "Logs"; Pump-Duration 120
+    Check "Search enabled on Logs" ($searchBox.Enabled)
+    NavigateTo "Settings"; Pump-Duration 120
+    Check "Search enabled on Settings" ($searchBox.Enabled)
+    NavigateTo "Home"; Pump-Duration 120
+    Check "Search bar still fixed after navigation" ($search.Location.X -eq $searchXBefore)
 
     # --- Navigation + Home dashboard ---
     NavigateTo "Apps"
