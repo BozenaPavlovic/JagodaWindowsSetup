@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
     Strawberry Windows - Add your Links View.
     Modern, theme-aware page for managing custom software link sources and
@@ -23,6 +23,22 @@ function Show-AddYourLinksView {
     $ContentPanel.Controls.Clear()
     $colors = Get-ApplicationThemeColors
     $mainForm = Get-MainForm
+
+    . (Join-Path $guiRoot "Components\SecondaryToolbar\SecondaryToolbar.ps1")
+
+    $toolbar = New-SecondaryToolbar -Height 40 -Items @(
+        @{ Name = "AddYourLink"; Text = "Your Sources" },
+        @{ Name = "YourLinks";    Text = "Discovered Applications" }
+    ) -OnItemClick {
+        param($name)
+        Switch-Panel $name
+    }
+    $toolbar.Dock = [System.Windows.Forms.DockStyle]::None
+    $toolbar.Location = New-Object System.Drawing.Point(0, 0)
+    $toolbar.Width = 2000
+    $ContentPanel.Controls.Add($toolbar) | Out-Null
+    $script:AYL_Toolbar = $toolbar
+    $ContentPanel.Padding = New-Object System.Windows.Forms.Padding(0, 40, 0, 0)
 
     function New-Font {
         param([int]$Size, [bool]$Bold = $false)

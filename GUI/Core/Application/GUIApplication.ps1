@@ -55,6 +55,12 @@ if (Test-Path -LiteralPath $appToolbarPath -PathType Leaf) {
     . $appToolbarPath
 }
 
+# Load secondary toolbar (tab bar shown below the main toolbar in Add your Links)
+$secToolbarPath = Join-Path $guiRoot "Components\SecondaryToolbar\SecondaryToolbar.ps1"
+if (Test-Path -LiteralPath $secToolbarPath -PathType Leaf) {
+    . $secToolbarPath
+}
+
 # Load controllers
 $navControllerPath = Join-Path $guiRoot "Controllers\NavigationController.ps1"
 if (Test-Path -LiteralPath $navControllerPath -PathType Leaf) {

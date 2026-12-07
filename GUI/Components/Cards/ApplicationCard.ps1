@@ -22,7 +22,7 @@ function New-ApplicationCard {
     $card = New-Object System.Windows.Forms.Panel
     $card.Size = New-Object System.Drawing.Size($Width, 98)
     $card.BackColor = $colors.Surface
-    $card.Tag = @{ Application = $Application; Hovered = $false; Installing = $Installing }
+    $card.Tag = @{ Application = $Application; Hovered = $false; Installing = $Installing; InstallBtn = $null }
 
     $card.add_Paint({
         param($sender, $e)
@@ -46,10 +46,19 @@ function New-ApplicationCard {
     })
 
     function Forward-HoverApp {
-        param($ctrl, $card)
-        $ctrl.add_MouseEnter({ $card.Tag["Hovered"] = $true; $card.BackColor = (Get-ApplicationThemeColors).SurfaceHover })
-        $ctrl.add_MouseLeave({ $card.Tag["Hovered"] = $false; $card.BackColor = (Get-ApplicationThemeColors).Surface })
-        foreach ($child in $ctrl.Controls) { Forward-HoverApp $child $card }
+        param([System.Windows.Forms.Control]$ctrl, [System.Windows.Forms.Control]$rootCard)
+        $ctrl.Tag["RootCard"] = $rootCard
+        $ctrl.add_MouseEnter({
+            $root = $this.Tag["RootCard"]
+            $root.Tag["Hovered"] = $true
+            $root.BackColor = (Get-ApplicationThemeColors).SurfaceHover
+        })
+        $ctrl.add_MouseLeave({
+            $root = $this.Tag["RootCard"]
+            $root.Tag["Hovered"] = $false
+            $root.BackColor = (Get-ApplicationThemeColors).Surface
+        })
+        foreach ($child in $ctrl.Controls) { Forward-HoverApp $child $rootCard }
     }
     Forward-HoverApp $card $card
 
@@ -127,10 +136,15 @@ function New-ApplicationCard {
     # Install button
     $installBtn = New-ActionButton -Text "Install" -Kind Primary -Height 36 -Width 104
     $installBtn.Location = New-Object System.Drawing.Point($Width - 32 - 104, 31)
-    $installBtn.Tag = @{ App = $Application }
+    $installBtn.Tag = @{ App = $Application; Callback = $OnInstall }
     $installBtn.add_Click({
-        if ($OnInstall) { & $OnInstall $Application }
+        $cb = $this.Tag["Callback"]
+        if ($cb) { & $cb $this.Tag["App"] }
     })
+    $card.Tag["InstallBtn"] = $installBtn
+    $card.Tag["Badge"] = $badge
+    $card.Tag["NameLabel"] = $nameLabel
+    $card.Tag["FileLabel"] = $fileLabel
 
     $card.Controls.Add($badge)
     $card.Controls.Add($nameLabel)
@@ -139,9 +153,13 @@ function New-ApplicationCard {
     $card.Controls.Add($installBtn)
 
     $card.add_Resize({
+        $badge = $this.Tag["Badge"]
         $badge.Location = New-Object System.Drawing.Point($this.Width - 32 - 56, 14)
+        $nameLabel = $this.Tag["NameLabel"]
         $nameLabel.Size = New-Object System.Drawing.Size($this.Width - 32 - 120, 22)
+        $fileLabel = $this.Tag["FileLabel"]
         $fileLabel.Size = New-Object System.Drawing.Size($this.Width - 32 - 120, 16)
+        $installBtn = $this.Tag["InstallBtn"]
         $installBtn.Location = New-Object System.Drawing.Point($this.Width - 32 - 104, 31)
     })
 
@@ -149,8 +167,9 @@ function New-ApplicationCard {
     $card | Add-Member -MemberType ScriptMethod -Name "SetInstalling" -Value {
         param([bool]$Value)
         $this.Tag["Installing"] = $Value
-        $installBtn.Enabled = -not $Value
-        $installBtn.Text = if ($Value) { "Installing..." } else { "Install" }
+        $btn = $this.Tag["InstallBtn"]
+        $btn.Enabled = -not $Value
+        $btn.Text = if ($Value) { "Installing..." } else { "Install" }
     } -Force
 
     return $card

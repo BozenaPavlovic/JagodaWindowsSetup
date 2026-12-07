@@ -131,32 +131,38 @@ function New-SourceCard {
     $card.Tag["Updater"] = $updateCardBack
 
     function Attach-HoverForwarding {
-        param([System.Windows.Forms.Control]$ctrl, [System.Windows.Forms.Control]$card, [scriptblock]$Updater)
+        param([System.Windows.Forms.Control]$ctrl, [System.Windows.Forms.Control]$card)
         $ctrl.add_MouseEnter({
             $card.Tag["Hovered"] = $true
-            & $Updater $card
+            $upd = $card.Tag["Updater"]
+            & $upd $card
         })
         $ctrl.add_MouseLeave({
             $card.Tag["Hovered"] = $false
-            & $Updater $card
+            $upd = $card.Tag["Updater"]
+            & $upd $card
         })
-        foreach ($child in $ctrl.Controls) { Attach-HoverForwarding $child $card $Updater }
+        foreach ($child in $ctrl.Controls) { Attach-HoverForwarding $child $card }
     }
-    Attach-HoverForwarding $card $card $updateCardBack
+    Attach-HoverForwarding $card $card
 
     $actionsX = $Width - 32 - 72
     $actionsY = 26
 
     $btnRefresh = New-IconButton -IconName "refresh" -Size 20 -ButtonSize 36 -ToolTipText "Refresh source"
+    $btnRefresh.Tag = @{ Callback = $OnRefresh; Source = $Source }
     $btnRefresh.Location = New-Object System.Drawing.Point($actionsX, $actionsY)
     $btnRefresh.add_Click({
-        if ($OnRefresh) { & $OnRefresh $Source }
+        $cb = $this.Tag["Callback"]
+        if ($cb) { & $cb $this.Tag["Source"] }
     })
 
     $btnEdit = New-IconButton -IconName "edit" -Size 20 -ButtonSize 36 -ToolTipText "Edit source"
+    $btnEdit.Tag = @{ Callback = $OnEdit; Source = $Source }
     $btnEdit.Location = New-Object System.Drawing.Point($actionsX + 36, $actionsY)
     $btnEdit.add_Click({
-        if ($OnEdit) { & $OnEdit $Source }
+        $cb = $this.Tag["Callback"]
+        if ($cb) { & $cb $this.Tag["Source"] }
     })
 
     $toggleOn = New-DrawnIconBitmap -Name "toggleOn" -Size 20 -Color $colors.Success
@@ -171,7 +177,7 @@ function New-SourceCard {
     $btnToggle.BackColor = [System.Drawing.Color]::Transparent
     $btnToggle.Cursor = [System.Windows.Forms.Cursors]::Hand
     $btnToggle.UseVisualStyleBackColor = $false
-    $btnToggle.Tag = @{ On = [bool]$Source.Enabled; OnImage = $toggleOn; OffImage = $toggleOff }
+    $btnToggle.Tag = @{ On = [bool]$Source.Enabled; OnImage = $toggleOn; OffImage = $toggleOff; Callback = $OnToggle; Source = $Source }
     $btnToggle.Image = if ($btnToggle.Tag["On"]) { $toggleOn } else { $toggleOff }
     $btnToggle.ImageAlign = [System.Drawing.ContentAlignment]::MiddleCenter
     $btnToggle.add_MouseEnter({ $this.BackColor = $colors.SurfaceHover })
@@ -179,19 +185,22 @@ function New-SourceCard {
     $btnToggle.add_MouseDown({ $this.BackColor = $colors.Border })
     $btnToggle.add_MouseUp({ $this.BackColor = $colors.SurfaceHover })
     $btnToggle.add_Click({
-        $newState = -not $btnToggle.Tag["On"]
-        $btnToggle.Tag["On"] = $newState
-        $btnToggle.Image = if ($newState) { $btnToggle.Tag["OnImage"] } else { $btnToggle.Tag["OffImage"] }
-        if ($OnToggle) { & $OnToggle $Source $newState }
+        $newState = -not $this.Tag["On"]
+        $this.Tag["On"] = $newState
+        $this.Image = if ($newState) { $this.Tag["OnImage"] } else { $this.Tag["OffImage"] }
+        $cb = $this.Tag["Callback"]
+        if ($cb) { & $cb $this.Tag["Source"] $newState }
     })
     $toolTipToggle = New-Object System.Windows.Forms.ToolTip
     $toggleTip = if ($Source.Enabled) { "Disable source" } else { "Enable source" }
     $toolTipToggle.SetToolTip($btnToggle, $toggleTip)
 
     $btnRemove = New-IconButton -IconName "remove" -Size 20 -ButtonSize 36 -ToolTipText "Remove source"
+    $btnRemove.Tag = @{ Callback = $OnRemove; Source = $Source }
     $btnRemove.Location = New-Object System.Drawing.Point($actionsX + 36, $actionsY + 36)
     $btnRemove.add_Click({
-        if ($OnRemove) { & $OnRemove $Source }
+        $cb = $this.Tag["Callback"]
+        if ($cb) { & $cb $this.Tag["Source"] }
     })
 
     $statusText = if ($Source.Enabled) { "Enabled" } else { "Disabled" }

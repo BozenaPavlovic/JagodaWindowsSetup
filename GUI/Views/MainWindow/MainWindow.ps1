@@ -56,11 +56,27 @@ $script:ContentPanel.BackColor = [System.Drawing.Color]::FromArgb(250, 250, 250)
 $script:ContentPanel.AutoScroll = $true
 $script:LayoutPanel.Controls.Add($script:ContentPanel, 1, 0)
 
-# Add working area first (Fill), then the toolbar (Top) so the toolbar docks above it.
+# ==========================================
+# SECONDARY TOOLBAR (shown only in Add your Links section)
+# Docked at top of ContentPanel (right side only), below ApplicationToolbar.
+# Tabs: "Add your link" and "Your Links"
+# ==========================================
+
+$script:SecondaryToolbar = New-SecondaryToolbar -Height 40 -OnItemClick {
+    param($panelName)
+    # Handled by the Add your Links view via Show-AddYourLinksView wiring.
+    Write-Host "Secondary toolbar tab: $panelName" -ForegroundColor Gray
+}
+$script:SecondaryToolbar.Visible = $false
+$script:SecondaryToolbar.Dock = [System.Windows.Forms.DockStyle]::Top
+$script:ContentPanel.Controls.Add($script:SecondaryToolbar) | Out-Null
+
+# Add working area (Fill), then ApplicationToolbar (Top) at Form level.
 $script:MainForm.Controls.Add($script:LayoutPanel) | Out-Null
 
 # ==========================================
 # APPLICATION TOOLBAR (full width, below native title bar)
+# Added last so it docks at the very top (just below native title bar).
 # ==========================================
 
 $script:ApplicationToolbar = New-ApplicationToolbar -Theme "Light" -OnToggleClick {
@@ -95,6 +111,20 @@ function Get-LayoutPanel {
 
 function Get-ApplicationToolbar {
     return $script:ApplicationToolbar
+}
+
+function Get-SecondaryToolbar {
+    return $script:SecondaryToolbar
+}
+
+function Show-SecondaryToolbar {
+    $script:SecondaryToolbar.Visible = $true
+    $script:ContentPanel.PerformLayout()
+}
+
+function Hide-SecondaryToolbar {
+    $script:SecondaryToolbar.Visible = $false
+    $script:ContentPanel.PerformLayout()
 }
 
 # ==========================================

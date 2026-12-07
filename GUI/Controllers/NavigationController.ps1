@@ -73,6 +73,12 @@ function NavigateTo {
 
     Navigate-ToView -ViewName $ViewName
 
+    # Show the secondary toolbar only when the Add your Links section is active.
+    if (Get-Command Show-SecondaryToolbar -ErrorAction SilentlyContinue) {
+        if ($ViewName -eq "AddYourLinks") { Show-SecondaryToolbar }
+        else { Hide-SecondaryToolbar }
+    }
+
     # Update NavigationRail active state
     if ($script:NavRail) {
         $script:NavRail.SetActiveItem($ViewName)
