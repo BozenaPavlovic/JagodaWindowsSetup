@@ -56,7 +56,7 @@ function New-SecondaryToolbar {
 
     $items = $Items
 
-    $itemWidth = 220
+    $itemWidth = 160
     $x = 0
     foreach ($item in $items) {
         $btn = New-Object System.Windows.Forms.Button
@@ -69,7 +69,7 @@ function New-SecondaryToolbar {
         $btn.BackColor = [System.Drawing.Color]::Transparent
         $btn.Cursor = [System.Windows.Forms.Cursors]::Hand
         $btn.Text = $item.Text
-        $btn.Font = New-Font 11
+        $btn.Font = New-Font 10
         $btn.ForeColor = if ($item.Name -eq "AddYourLink") { $colors.Text } else { $colors.TextSecondary }
         $btn.Tag = @{ Name = $item.Name }
         $btn.add_Click({
