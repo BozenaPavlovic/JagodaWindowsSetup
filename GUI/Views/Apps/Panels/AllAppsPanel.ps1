@@ -17,11 +17,8 @@ function Show-AllAppsPanel {
     $ContentPanel.Controls.Clear()
     $colors = Get-ApplicationThemeColors
 
-    # Ensure selection is always a hashtable
-    if ($null -eq $script:APPS_Selected -or
-        $script:APPS_Selected -isnot [hashtable]) {
-        $script:APPS_Selected = @{}
-    }
+    # Reset checked-checkbox tracker (script scope, survives panel reloads)
+    $script:checks = @()
 
     # Scrollable container for the app list
     $listPanel = New-Object System.Windows.Forms.Panel
@@ -68,18 +65,10 @@ function Show-AllAppsPanel {
             $cb.Font = New-Object System.Drawing.Font("Segoe UI", 9)
             $cb.AutoEllipsis = $true
             $cb.ForeColor = $colors.Text
-
-            # Restore shared selection state
-            $cb.Checked = $script:APPS_Selected.ContainsKey($app.Name) -and
-                          $script:APPS_Selected[$app.Name]
-
-            # Update shared selection state
-            $cb.add_CheckedChanged({
-                $currentApp = $this.Tag
-                $script:APPS_Selected[$currentApp.Name] = $this.Checked
-            })
+            $cb.Checked = $false
 
             $listPanel.Controls.Add($cb)
+            $script:checks += $cb
             $y += 28
         }
 
@@ -87,4 +76,7 @@ function Show-AllAppsPanel {
     }
 
     $ContentPanel.Controls.Add($listPanel)
+
+    # Store list panel at script scope so install handler can read checkbox states directly from UI
+    $script:APPS_ListPanel = $listPanel
 }

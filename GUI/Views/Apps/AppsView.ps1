@@ -10,9 +10,6 @@
 . (Join-Path $PSScriptRoot "..\..\Components\BottomToolbar\BottomToolbar.ps1")
 . (Join-Path $PSScriptRoot "..\..\Integration\Backend\Apps\AppsIntegration.ps1")
 
-# Shared application selection (key = application name)
-$script:APPS_Selected = @{}
-
 function Show-AppsView {
     param(
         [Parameter(Mandatory = $true)]
@@ -46,17 +43,14 @@ function Show-AppsView {
     $ContentPanel.Controls.Clear()
     $colors = Get-ApplicationThemeColors
 
-    # Ensure selection is always a hashtable
-    if ($null -eq $script:APPS_Selected -or
-        $script:APPS_Selected -isnot [hashtable]) {
-        $script:APPS_Selected = @{}
-    }
-
     # Main content area
     $appsContent = New-Object System.Windows.Forms.Panel
     $appsContent.Dock = [System.Windows.Forms.DockStyle]::Fill
     $appsContent.BackColor = $colors.Background
     $appsContent.AutoScroll = $true
+
+    # Cache content panel at script scope (install handler runs at script scope)
+    $script:APPS_AppsContent = $appsContent
 
     # Panel loader
     $loadPanel = {
@@ -125,17 +119,45 @@ function Show-AppsView {
 
     $toolbar.Dock = [System.Windows.Forms.DockStyle]::Top
 
+    # Bottom toolbar
+    $bottomToolbar = New-BottomToolbar -Height 40 -Items @(
+        @{ Name = "Install"; Text = "Install" }
+    ) -OnItemClick {
+        param($name)
+
+        if ($name -eq "Install") {
+            & $script:APPS_InstallSelected
+        }
+    }
+    $bottomToolbar.Dock = [System.Windows.Forms.DockStyle]::Bottom
+
+    # Cache install button reference at script scope (avoids closure issues with
+    # PowerShell 5.1 locals not surviving into script-scoped scriptblocks).
+    $script:APPS_InstallBtn = $bottomToolbar.Tag["Items"]["Install"]
+
     # ==========================================
     # INSTALL SELECTED APPLICATIONS
     # ==========================================
     $script:APPS_InstallSelected = {
-        $installBtn = $bottomToolbar.Tag["Items"]["Install"]
+        $installBtn = $script:APPS_InstallBtn
+        $appsContent = $script:APPS_AppsContent
 
-        $apps = @(Get-GuiApps)
-        $selectedNames = $script:APPS_Selected.GetEnumerator() |
-            Where-Object { $_.Value } |
-            Select-Object -ExpandProperty Key
-        $selectedApps = @($apps | Where-Object { $selectedNames -contains $_.Name })
+        $selectedApps = @()
+        if ($null -ne $appsContent) {
+            # Find the AllAppsList panel (contains checkboxes) by walking controls
+            $listPanel = $null
+            foreach ($child in $appsContent.Controls) {
+                if ($child.Name -eq "AllAppsList") { $listPanel = $child; break }
+            }
+
+            if ($null -ne $listPanel) {
+                $selectedApps = @(
+                    $listPanel.Controls |
+                        Where-Object { $_ -is [System.Windows.Forms.CheckBox] -and $_.Checked } |
+                        ForEach-Object { $_.Tag }
+                )
+            }
+        }
 
         if ($selectedApps.Count -eq 0) {
             [System.Windows.Forms.MessageBox]::Show(
@@ -157,9 +179,9 @@ function Show-AppsView {
 
         $Global:AutoMode = $true
 
-        $installBtn.Enabled = $false
-        $appsContent.Enabled = $false
-        $appsContent.Cursor = [System.Windows.Forms.Cursors]::WaitCursor
+        if ($null -ne $installBtn) { $installBtn.Enabled = $false }
+        $script:APPS_AppsContent.Enabled = $false
+        $script:APPS_AppsContent.Cursor = [System.Windows.Forms.Cursors]::WaitCursor
 
         $installErrors = @()
         try {
@@ -181,9 +203,9 @@ function Show-AppsView {
             }
         }
         finally {
-            $installBtn.Enabled = $true
-            $appsContent.Enabled = $true
-            $appsContent.Cursor = [System.Windows.Forms.Cursors]::Default
+            if ($null -ne $installBtn) { $installBtn.Enabled = $true }
+            $script:APPS_AppsContent.Enabled = $true
+            $script:APPS_AppsContent.Cursor = [System.Windows.Forms.Cursors]::Default
         }
 
         if ($installErrors.Count -eq 0) {
@@ -203,18 +225,6 @@ function Show-AppsView {
             ) | Out-Null
         }
     }
-
-    # Bottom toolbar
-    $bottomToolbar = New-BottomToolbar -Height 40 -Items @(
-        @{ Name = "Install"; Text = "Install" }
-    ) -OnItemClick {
-        param($name)
-
-        if ($name -eq "Install") {
-            & $script:APPS_InstallSelected
-        }
-    }
-    $bottomToolbar.Dock = [System.Windows.Forms.DockStyle]::Bottom
 
     # Add controls
     $ContentPanel.Controls.Add($appsContent)
