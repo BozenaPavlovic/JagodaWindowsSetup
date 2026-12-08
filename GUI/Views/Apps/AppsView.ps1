@@ -8,6 +8,7 @@
 . (Join-Path $PSScriptRoot "..\..\Services\ApplicationTheme\ApplicationThemeColors.ps1")
 . (Join-Path $PSScriptRoot "..\..\Components\SecondaryToolbar\SecondaryToolbar.ps1")
 . (Join-Path $PSScriptRoot "..\..\Components\BottomToolbar\BottomToolbar.ps1")
+. (Join-Path $PSScriptRoot "..\..\Integration\Backend\Apps\AppsIntegration.ps1")
 
 # Shared application selection (key = application name)
 $script:APPS_Selected = @{}
@@ -17,6 +18,30 @@ function Show-AppsView {
         [Parameter(Mandatory = $true)]
         $ContentPanel
     )
+
+    # ==========================================
+    # ENSURE BACKEND IS LOADED ($Global:Apps)
+    # ==========================================
+    $projectRoot = $PSScriptRoot
+    while ($projectRoot) {
+        if (Test-Path -LiteralPath (Join-Path $projectRoot "main.ps1") -PathType Leaf) { break }
+        $parent = [System.IO.Path]::GetDirectoryName($projectRoot)
+        if ($parent -eq $projectRoot) { $projectRoot = $null; break }
+        $projectRoot = $parent
+    }
+
+    if ($projectRoot) {
+        $programDbPath = Join-Path $projectRoot "Core\ProgramDatabase.ps1"
+        if ((Test-Path -LiteralPath $programDbPath -PathType Leaf) -and
+            ($null -eq $Global:Apps -or $Global:Apps.Count -eq 0)) {
+            try { . $programDbPath } catch { }
+        }
+        $installerPath = Join-Path $projectRoot "Core\Installers\Programs.ps1"
+        if ((Test-Path -LiteralPath $installerPath -PathType Leaf) -and
+            (-not (Get-Command Install-OneApp -ErrorAction SilentlyContinue))) {
+            try { . $installerPath } catch { }
+        }
+    }
 
     $ContentPanel.Controls.Clear()
     $colors = Get-ApplicationThemeColors
@@ -73,7 +98,8 @@ function Show-AppsView {
         @{ Name = "OfficeProductivity";   Text = "Office & Productivity" },
         @{ Name = "Utilities";            Text = "Utilities" },
         @{ Name = "Security";             Text = "Security" },
-        @{ Name = "System";               Text = "System" }
+        @{ Name = "System";               Text = "System" },
+        @{ Name = "Installer";            Text = "Installer" }
     ) -OnItemClick {
         param($name)
 
@@ -88,6 +114,7 @@ function Show-AppsView {
             "Utilities"          = "UtilitiesPanel"
             "Security"           = "SecurityPanel"
             "System"             = "SystemPanel"
+            "Installer"          = "InstallerPanel"
         }
 
         if ($panelMap.ContainsKey($name) -and
@@ -98,8 +125,95 @@ function Show-AppsView {
 
     $toolbar.Dock = [System.Windows.Forms.DockStyle]::Top
 
+    # ==========================================
+    # INSTALL SELECTED APPLICATIONS
+    # ==========================================
+    $script:APPS_InstallSelected = {
+        $installBtn = $bottomToolbar.Tag["Items"]["Install"]
+
+        $apps = @(Get-GuiApps)
+        $selectedNames = $script:APPS_Selected.GetEnumerator() |
+            Where-Object { $_.Value } |
+            Select-Object -ExpandProperty Key
+        $selectedApps = @($apps | Where-Object { $selectedNames -contains $_.Name })
+
+        if ($selectedApps.Count -eq 0) {
+            [System.Windows.Forms.MessageBox]::Show(
+                "Select at least one application.",
+                "Apps Installer",
+                [System.Windows.Forms.MessageBoxButtons]::OK,
+                [System.Windows.Forms.MessageBoxIcon]::Warning
+            ) | Out-Null
+            return
+        }
+
+        $confirmation = [System.Windows.Forms.MessageBox]::Show(
+            "Install $($selectedApps.Count) selected applications?",
+            "Confirm Installation",
+            [System.Windows.Forms.MessageBoxButtons]::YesNo,
+            [System.Windows.Forms.MessageBoxIcon]::Question
+        )
+        if ($confirmation -ne [System.Windows.Forms.DialogResult]::Yes) { return }
+
+        $Global:AutoMode = $true
+
+        $installBtn.Enabled = $false
+        $appsContent.Enabled = $false
+        $appsContent.Cursor = [System.Windows.Forms.Cursors]::WaitCursor
+
+        $installErrors = @()
+        try {
+            $totalApps = $selectedApps.Count
+            $currentApp = 0
+
+            foreach ($app in $selectedApps) {
+                $currentApp++
+
+                try {
+                    Write-Host "`nProgress: $currentApp of $totalApps applications" -ForegroundColor Cyan
+                    Install-GuiApplication -App $app -Index $currentApp -Total $totalApps
+                }
+                catch {
+                    $installErrors += "$($app.Name): $($_.Exception.Message)"
+                }
+
+                [System.Windows.Forms.Application]::DoEvents()
+            }
+        }
+        finally {
+            $installBtn.Enabled = $true
+            $appsContent.Enabled = $true
+            $appsContent.Cursor = [System.Windows.Forms.Cursors]::Default
+        }
+
+        if ($installErrors.Count -eq 0) {
+            [System.Windows.Forms.MessageBox]::Show(
+                "Installation session finished.",
+                "Apps Installer",
+                [System.Windows.Forms.MessageBoxButtons]::OK,
+                [System.Windows.Forms.MessageBoxIcon]::Information
+            ) | Out-Null
+        }
+        else {
+            [System.Windows.Forms.MessageBox]::Show(
+                "Some installations failed:`n`n$($installErrors -join "`n")",
+                "Installation Results",
+                [System.Windows.Forms.MessageBoxButtons]::OK,
+                [System.Windows.Forms.MessageBoxIcon]::Warning
+            ) | Out-Null
+        }
+    }
+
     # Bottom toolbar
-    $bottomToolbar = New-BottomToolbar -Height 40 -Items @()
+    $bottomToolbar = New-BottomToolbar -Height 40 -Items @(
+        @{ Name = "Install"; Text = "Install" }
+    ) -OnItemClick {
+        param($name)
+
+        if ($name -eq "Install") {
+            & $script:APPS_InstallSelected
+        }
+    }
     $bottomToolbar.Dock = [System.Windows.Forms.DockStyle]::Bottom
 
     # Add controls

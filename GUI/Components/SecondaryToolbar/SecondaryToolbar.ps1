@@ -44,6 +44,13 @@ function New-SecondaryToolbar {
         Colors     = $colors
     }
 
+    $toolbar.Tag = @{
+        ActiveItem = "AddYourLink"
+        Items      = @{}
+        OnItemClick = $OnItemClick
+        Colors     = $colors
+    }
+
     # Bottom separator line.
     $toolbar.add_Paint(({
         param($sender, $e)
