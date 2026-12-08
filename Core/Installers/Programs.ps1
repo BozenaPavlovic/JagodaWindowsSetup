@@ -12,8 +12,8 @@ $InstallerModuleFiles = @(
     "06_InstallApplication.ps1"
 )
 
+$InstallerHelpersPath = Join-Path (Split-Path $PSScriptRoot -Parent) "InstallerHelpers.ps1"
 $UiHelpersPath = Join-Path (Split-Path $PSScriptRoot -Parent) "UiHelpers.ps1"
-
 # ==========================================
 # VALIDATE MODULE FILES
 # ==========================================
