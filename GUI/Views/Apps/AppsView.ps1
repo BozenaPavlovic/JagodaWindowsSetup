@@ -1,328 +1,118 @@
+
 <#
 .SYNOPSIS
     Strawberry Windows - Apps View.
-    Displays application management interface.
+    Main controller for the Apps section.
 #>
 
 . (Join-Path $PSScriptRoot "..\..\Services\ApplicationTheme\ApplicationThemeColors.ps1")
 . (Join-Path $PSScriptRoot "..\..\Components\SecondaryToolbar\SecondaryToolbar.ps1")
 . (Join-Path $PSScriptRoot "..\..\Components\BottomToolbar\BottomToolbar.ps1")
 
+# Shared application selection (key = application name)
+$script:APPS_Selected = @{}
+
 function Show-AppsView {
-    param($ContentPanel)
+    param(
+        [Parameter(Mandatory = $true)]
+        $ContentPanel
+    )
 
     $ContentPanel.Controls.Clear()
     $colors = Get-ApplicationThemeColors
 
+    # Ensure selection is always a hashtable
+    if ($null -eq $script:APPS_Selected -or
+        $script:APPS_Selected -isnot [hashtable]) {
+        $script:APPS_Selected = @{}
+    }
+
+    # Main content area
+    $appsContent = New-Object System.Windows.Forms.Panel
+    $appsContent.Dock = [System.Windows.Forms.DockStyle]::Fill
+    $appsContent.BackColor = $colors.Background
+    $appsContent.AutoScroll = $true
+
+    # Panel loader
+    $loadPanel = {
+        param($PanelName)
+
+        $appsContent.Controls.Clear()
+
+        $panelPath = Join-Path $PSScriptRoot "Panels\$PanelName.ps1"
+
+        if (-not (Test-Path $panelPath)) {
+            Write-Warning "Apps panel not found: $panelPath"
+            return
+        }
+
+        . $panelPath
+
+        $panelFunction = "Show-$PanelName"
+        $command = Get-Command $panelFunction -ErrorAction SilentlyContinue
+
+        if ($null -eq $command) {
+            Write-Warning "Apps panel function not found: $panelFunction"
+            return
+        }
+
+        & $command -ContentPanel $appsContent
+    }.GetNewClosure()
+
+    # Make loader available to toolbar click handler
+    $script:APPS_LoadPanel = $loadPanel
+
+    # Category toolbar
     $toolbar = New-SecondaryToolbar -Height 40 -Items @(
-        @{ Name = "All";               Text = "All" },
-        @{ Name = "Browsers";          Text = "Browsers" },
-        @{ Name = "Communication";    Text = "Communication" },
-        @{ Name = "Development";      Text = "Development" },
-        @{ Name = "GraphicsDesign";   Text = "Graphics & Design" },
-        @{ Name = "Multimedia";       Text = "Multimedia" },
-        @{ Name = "OfficeProductivity"; Text = "Office & Productivity" },
-        @{ Name = "Utilities";        Text = "Utilities" },
-        @{ Name = "Security";         Text = "Security" },
-        @{ Name = "System";           Text = "System" }
+        @{ Name = "All";                  Text = "All" },
+        @{ Name = "Browsers";             Text = "Browsers" },
+        @{ Name = "Communication";        Text = "Communication" },
+        @{ Name = "Development";          Text = "Development" },
+        @{ Name = "GraphicsDesign";       Text = "Graphics & Design" },
+        @{ Name = "Multimedia";           Text = "Multimedia" },
+        @{ Name = "OfficeProductivity";   Text = "Office & Productivity" },
+        @{ Name = "Utilities";            Text = "Utilities" },
+        @{ Name = "Security";             Text = "Security" },
+        @{ Name = "System";               Text = "System" }
     ) -OnItemClick {
         param($name)
-        $root = $script:APPS_Root
-        if ($root) { & $root.Tag["Switch"] $name }
-    }
-    $toolbar.Dock = [System.Windows.Forms.DockStyle]::None
-    $toolbar.Location = New-Object System.Drawing.Point(0, 0)
-    $toolbar.Width = 2000
-    $ContentPanel.Controls.Add($toolbar) | Out-Null
 
-    $bottomToolbar = New-BottomToolbar -Height 40 -Items @() 
+        $panelMap = @{
+            "All"                = "AllAppsPanel"
+            "Browsers"           = "BrowsersPanel"
+            "Communication"      = "CommunicationPanel"
+            "Development"        = "DevelopmentPanel"
+            "GraphicsDesign"     = "GraphicsDesignPanel"
+            "Multimedia"         = "MultimediaPanel"
+            "OfficeProductivity" = "OfficeProductivityPanel"
+            "Utilities"          = "UtilitiesPanel"
+            "Security"           = "SecurityPanel"
+            "System"             = "SystemPanel"
+        }
+
+        if ($panelMap.ContainsKey($name) -and
+            $null -ne $script:APPS_LoadPanel) {
+            & $script:APPS_LoadPanel $panelMap[$name]
+        }
+    }
+
+    $toolbar.Dock = [System.Windows.Forms.DockStyle]::Top
+
+    # Bottom toolbar
+    $bottomToolbar = New-BottomToolbar -Height 40 -Items @()
     $bottomToolbar.Dock = [System.Windows.Forms.DockStyle]::Bottom
-    $installBtn = New-Object System.Windows.Forms.Button
-    $installBtn.Text = "Install"
-    $installBtn.Size = New-Object System.Drawing.Size(80, 28)
-    $installBtn.Location = New-Object System.Drawing.Point(20, 6)
-    $installBtn.add_Click({
-        $selected = $root.Controls | Where-Object { <#
-.SYNOPSIS
-    Strawberry Windows - Apps View.
-    Displays application management interface.
-#>
 
-. (Join-Path $PSScriptRoot "..\..\Services\ApplicationTheme\ApplicationThemeColors.ps1")
-. (Join-Path $PSScriptRoot "..\..\Components\SecondaryToolbar\SecondaryToolbar.ps1")
-. (Join-Path $PSScriptRoot "..\..\Components\BottomToolbar\BottomToolbar.ps1")
+    # Add controls
+    $ContentPanel.Controls.Add($appsContent)
+    $ContentPanel.Controls.Add($bottomToolbar)
+    $ContentPanel.Controls.Add($toolbar)
 
-function Show-AppsView {
-    param($ContentPanel)
+    # Open All panel
+    $loadPanel.Invoke("AllAppsPanel")
 
-    $ContentPanel.Controls.Clear()
-    $colors = Get-ApplicationThemeColors
-
-    $toolbar = New-SecondaryToolbar -Height 40 -Items @(
-        @{ Name = "All";               Text = "All" },
-        @{ Name = "Browsers";          Text = "Browsers" },
-        @{ Name = "Communication";    Text = "Communication" },
-        @{ Name = "Development";      Text = "Development" },
-        @{ Name = "GraphicsDesign";   Text = "Graphics & Design" },
-        @{ Name = "Multimedia";       Text = "Multimedia" },
-        @{ Name = "OfficeProductivity"; Text = "Office & Productivity" },
-        @{ Name = "Utilities";        Text = "Utilities" },
-        @{ Name = "Security";         Text = "Security" },
-        @{ Name = "System";           Text = "System" }
-    ) -OnItemClick {
-        param($name)
-        $root = $script:APPS_Root
-        if ($root) { & $root.Tag["Switch"] $name }
+    # Set active category, if supported by toolbar
+    if ($null -ne $toolbar -and
+        $toolbar.PSObject.Methods.Name -contains "SetActiveItem") {
+        $toolbar.SetActiveItem("All")
     }
-    $toolbar.Dock = [System.Windows.Forms.DockStyle]::None
-    $toolbar.Location = New-Object System.Drawing.Point(0, 0)
-    $toolbar.Width = 2000
-    $ContentPanel.Controls.Add($toolbar) | Out-Null
-
-    $root = New-Object System.Windows.Forms.Panel
-    $root.Dock = [System.Windows.Forms.DockStyle]::Fill
-    $root.BackColor = $colors.Background
-    $ContentPanel.Controls.Add($root)
-    $script:APPS_Root = $root
-
-    $switch = {
-        param($name)
-        $root.Controls.Clear()
-        $toolbar.SetActiveItem($name)
-
-        if ($name -eq "All") {
-            $apps = Get-GuiApps
-            $y = 10
-            foreach ($app in $apps) {
-                $cb = New-Object System.Windows.Forms.CheckBox
-                $cb.Text = $app.Name
-                $cb.AutoSize = $true
-                $cb.Location = New-Object System.Drawing.Point(20, $y)
-                $cb.Tag = $app
-                $root.Controls.Add($cb)
-                $y += 28
-            }
-            $installBtn = New-Object System.Windows.Forms.Button
-            $installBtn.Text = "Install"
-            $installBtn.Size = New-Object System.Drawing.Size(100, 32)
-            $installBtn.Location = New-Object System.Drawing.Point(($root.Width - 120), 10)
-            $installBtn.Anchor = [System.Windows.Forms.AnchorStyles]::Top -bor [System.Windows.Forms.AnchorStyles]::Right
-            $root.Controls.Add($installBtn)
-        } else {
-            $lbl = New-Object System.Windows.Forms.Label
-            $lbl.Text = $name
-            $lbl.AutoSize = $true
-            $lbl.Location = New-Object System.Drawing.Point(20, 60)
-            $lbl.Font = New-Object System.Drawing.Font("Segoe UI", 16, [System.Drawing.FontStyle]::Bold)
-            $root.Controls.Add($lbl)
-        }
-    }
-    $root.Tag = @{ Switch = $switch }
-    & $switch "All"
 }
- -is [System.Windows.Forms.CheckBox] -and <#
-.SYNOPSIS
-    Strawberry Windows - Apps View.
-    Displays application management interface.
-#>
-
-. (Join-Path $PSScriptRoot "..\..\Services\ApplicationTheme\ApplicationThemeColors.ps1")
-. (Join-Path $PSScriptRoot "..\..\Components\SecondaryToolbar\SecondaryToolbar.ps1")
-. (Join-Path $PSScriptRoot "..\..\Components\BottomToolbar\BottomToolbar.ps1")
-
-function Show-AppsView {
-    param($ContentPanel)
-
-    $ContentPanel.Controls.Clear()
-    $colors = Get-ApplicationThemeColors
-
-    $toolbar = New-SecondaryToolbar -Height 40 -Items @(
-        @{ Name = "All";               Text = "All" },
-        @{ Name = "Browsers";          Text = "Browsers" },
-        @{ Name = "Communication";    Text = "Communication" },
-        @{ Name = "Development";      Text = "Development" },
-        @{ Name = "GraphicsDesign";   Text = "Graphics & Design" },
-        @{ Name = "Multimedia";       Text = "Multimedia" },
-        @{ Name = "OfficeProductivity"; Text = "Office & Productivity" },
-        @{ Name = "Utilities";        Text = "Utilities" },
-        @{ Name = "Security";         Text = "Security" },
-        @{ Name = "System";           Text = "System" }
-    ) -OnItemClick {
-        param($name)
-        $root = $script:APPS_Root
-        if ($root) { & $root.Tag["Switch"] $name }
-    }
-    $toolbar.Dock = [System.Windows.Forms.DockStyle]::None
-    $toolbar.Location = New-Object System.Drawing.Point(0, 0)
-    $toolbar.Width = 2000
-    $ContentPanel.Controls.Add($toolbar) | Out-Null
-
-    $root = New-Object System.Windows.Forms.Panel
-    $root.Dock = [System.Windows.Forms.DockStyle]::Fill
-    $root.BackColor = $colors.Background
-    $ContentPanel.Controls.Add($root)
-    $script:APPS_Root = $root
-
-    $switch = {
-        param($name)
-        $root.Controls.Clear()
-        $toolbar.SetActiveItem($name)
-
-        if ($name -eq "All") {
-            $apps = Get-GuiApps
-            $y = 10
-            foreach ($app in $apps) {
-                $cb = New-Object System.Windows.Forms.CheckBox
-                $cb.Text = $app.Name
-                $cb.AutoSize = $true
-                $cb.Location = New-Object System.Drawing.Point(20, $y)
-                $cb.Tag = $app
-                $root.Controls.Add($cb)
-                $y += 28
-            }
-            $installBtn = New-Object System.Windows.Forms.Button
-            $installBtn.Text = "Install"
-            $installBtn.Size = New-Object System.Drawing.Size(100, 32)
-            $installBtn.Location = New-Object System.Drawing.Point(($root.Width - 120), 10)
-            $installBtn.Anchor = [System.Windows.Forms.AnchorStyles]::Top -bor [System.Windows.Forms.AnchorStyles]::Right
-            $root.Controls.Add($installBtn)
-        } else {
-            $lbl = New-Object System.Windows.Forms.Label
-            $lbl.Text = $name
-            $lbl.AutoSize = $true
-            $lbl.Location = New-Object System.Drawing.Point(20, 60)
-            $lbl.Font = New-Object System.Drawing.Font("Segoe UI", 16, [System.Drawing.FontStyle]::Bold)
-            $root.Controls.Add($lbl)
-        }
-    }
-    $root.Tag = @{ Switch = $switch }
-    & $switch "All"
-}
-.Checked } | ForEach-Object { <#
-.SYNOPSIS
-    Strawberry Windows - Apps View.
-    Displays application management interface.
-#>
-
-. (Join-Path $PSScriptRoot "..\..\Services\ApplicationTheme\ApplicationThemeColors.ps1")
-. (Join-Path $PSScriptRoot "..\..\Components\SecondaryToolbar\SecondaryToolbar.ps1")
-. (Join-Path $PSScriptRoot "..\..\Components\BottomToolbar\BottomToolbar.ps1")
-
-function Show-AppsView {
-    param($ContentPanel)
-
-    $ContentPanel.Controls.Clear()
-    $colors = Get-ApplicationThemeColors
-
-    $toolbar = New-SecondaryToolbar -Height 40 -Items @(
-        @{ Name = "All";               Text = "All" },
-        @{ Name = "Browsers";          Text = "Browsers" },
-        @{ Name = "Communication";    Text = "Communication" },
-        @{ Name = "Development";      Text = "Development" },
-        @{ Name = "GraphicsDesign";   Text = "Graphics & Design" },
-        @{ Name = "Multimedia";       Text = "Multimedia" },
-        @{ Name = "OfficeProductivity"; Text = "Office & Productivity" },
-        @{ Name = "Utilities";        Text = "Utilities" },
-        @{ Name = "Security";         Text = "Security" },
-        @{ Name = "System";           Text = "System" }
-    ) -OnItemClick {
-        param($name)
-        $root = $script:APPS_Root
-        if ($root) { & $root.Tag["Switch"] $name }
-    }
-    $toolbar.Dock = [System.Windows.Forms.DockStyle]::None
-    $toolbar.Location = New-Object System.Drawing.Point(0, 0)
-    $toolbar.Width = 2000
-    $ContentPanel.Controls.Add($toolbar) | Out-Null
-
-    $root = New-Object System.Windows.Forms.Panel
-    $root.Dock = [System.Windows.Forms.DockStyle]::Fill
-    $root.BackColor = $colors.Background
-    $ContentPanel.Controls.Add($root)
-    $script:APPS_Root = $root
-
-    $switch = {
-        param($name)
-        $root.Controls.Clear()
-        $toolbar.SetActiveItem($name)
-
-        if ($name -eq "All") {
-            $apps = Get-GuiApps
-            $y = 10
-            foreach ($app in $apps) {
-                $cb = New-Object System.Windows.Forms.CheckBox
-                $cb.Text = $app.Name
-                $cb.AutoSize = $true
-                $cb.Location = New-Object System.Drawing.Point(20, $y)
-                $cb.Tag = $app
-                $root.Controls.Add($cb)
-                $y += 28
-            }
-            $installBtn = New-Object System.Windows.Forms.Button
-            $installBtn.Text = "Install"
-            $installBtn.Size = New-Object System.Drawing.Size(100, 32)
-            $installBtn.Location = New-Object System.Drawing.Point(($root.Width - 120), 10)
-            $installBtn.Anchor = [System.Windows.Forms.AnchorStyles]::Top -bor [System.Windows.Forms.AnchorStyles]::Right
-            $root.Controls.Add($installBtn)
-        } else {
-            $lbl = New-Object System.Windows.Forms.Label
-            $lbl.Text = $name
-            $lbl.AutoSize = $true
-            $lbl.Location = New-Object System.Drawing.Point(20, 60)
-            $lbl.Font = New-Object System.Drawing.Font("Segoe UI", 16, [System.Drawing.FontStyle]::Bold)
-            $root.Controls.Add($lbl)
-        }
-    }
-    $root.Tag = @{ Switch = $switch }
-    & $switch "All"
-}
-.Tag }
-        $total = $selected.Count
-        $i = 0
-        foreach ($app in $selected) { $i++; Install-GuiApplication -App $app -Index $i -Total $total }
-    })
-    $bottomToolbar.Controls.Add($installBtn)
-    $ContentPanel.Controls.Add($bottomToolbar) | Out-Null
-
-    $root = New-Object System.Windows.Forms.Panel
-    $root.Dock = [System.Windows.Forms.DockStyle]::Fill
-    $root.BackColor = $colors.Background
-    $ContentPanel.Controls.Add($root)
-    $script:APPS_Root = $root
-
-    $switch = {
-        param($name)
-        $root.Controls.Clear()
-        $toolbar.SetActiveItem($name)
-
-        if ($name -eq "All") {
-            $apps = Get-GuiApps
-            $y = 10
-            foreach ($app in $apps) {
-                $cb = New-Object System.Windows.Forms.CheckBox
-                $cb.Text = $app.Name
-                $cb.AutoSize = $true
-                $cb.Location = New-Object System.Drawing.Point(20, $y)
-                $cb.Tag = $app
-                $root.Controls.Add($cb)
-                $y += 28
-            }
-            $installBtn = New-Object System.Windows.Forms.Button
-            $installBtn.Text = "Install"
-            $installBtn.Size = New-Object System.Drawing.Size(100, 32)
-            $installBtn.Location = New-Object System.Drawing.Point(($root.Width - 120), 10)
-            $installBtn.Anchor = [System.Windows.Forms.AnchorStyles]::Top -bor [System.Windows.Forms.AnchorStyles]::Right
-            $root.Controls.Add($installBtn)
-        } else {
-            $lbl = New-Object System.Windows.Forms.Label
-            $lbl.Text = $name
-            $lbl.AutoSize = $true
-            $lbl.Location = New-Object System.Drawing.Point(20, 60)
-            $lbl.Font = New-Object System.Drawing.Font("Segoe UI", 16, [System.Drawing.FontStyle]::Bold)
-            $root.Controls.Add($lbl)
-        }
-    }
-    $root.Tag = @{ Switch = $switch }
-    & $switch "All"
-}
-

@@ -1,10 +1,9 @@
-﻿# GUI Backend Loader
+# GUI Backend Loader
 $script:GuiBackendLoaded = $false
 $script:GuiBackendResult = $null
 
 function global:Initialize-GUIBackend {
     if ($script:GuiBackendLoaded) { return $script:GuiBackendResult }
-    # resolve project root
     $start = $PSScriptRoot
     $current = $start
     while ($current) {
@@ -39,7 +38,6 @@ function global:Initialize-GUIBackend {
         }
     }
 
-    # init DBs
     try {
         Initialize-CustomLinkSourceDatabase | Out-Null
         Initialize-CustomLinkSourceApplicationDatabase

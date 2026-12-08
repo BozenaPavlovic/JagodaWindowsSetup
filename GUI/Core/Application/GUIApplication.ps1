@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
     Strawberry Windows - New GUI Application Entry Point.
     Main GUI application entry point.
@@ -38,9 +38,9 @@ $guiRoot = Join-Path $script:ProjectRoot "GUI"
 # Load backend loader
 $backendLoaderPath = Join-Path $guiRoot "Integration\Backend\GUIBackendLoader.ps1"
 if (Test-Path -LiteralPath $backendLoaderPath -PathType Leaf) { . $backendLoaderPath }
-$clsIntegrationPath = Join-Path $guiRoot "Integration\Backend\CustomLinkSources\CustomLinkSourcesIntegration.ps1"
-if (Test-Path -LiteralPath $clsIntegrationPath -PathType Leaf) { . $clsIntegrationPath }
-
+# Load installer backend at script scope so functions are available to GUI event handlers
+$installerEnginePath = Join-Path $script:ProjectRoot "Core\Installers\Programs.ps1"
+if (Test-Path -LiteralPath $installerEnginePath -PathType Leaf) { . $installerEnginePath }
 # Load shared components
 $navRailPath = Join-Path $guiRoot "Components\NavigationRail\NavigationRail.ps1"
 $navRailItemPath = Join-Path $guiRoot "Components\NavigationRail\NavRailItem.ps1"
@@ -102,11 +102,11 @@ foreach ($viewFile in $viewFiles) {
 
 function Initialize-GUIApplication {
     Write-Host "Initializing Strawberry Windows GUI..." -ForegroundColor Cyan
+    if (Get-Command Initialize-GUIBackend -ErrorAction SilentlyContinue) { Initialize-GUIBackend | Out-Null }
     Initialize-Services -GuiRoot $guiRoot
     Load-Resources -GuiRoot $guiRoot
     Load-UserSettings -GuiRoot $guiRoot
 }
-
 function Initialize-MainWindow {
     $form = Get-MainForm
 
