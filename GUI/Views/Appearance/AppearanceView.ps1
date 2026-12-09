@@ -177,7 +177,6 @@ function Show-AppearanceView {
                 }.GetNewClosure())
 
                 $btn.Add_Click({
-                    [System.Windows.Forms.MessageBox]::Show("Theme clicked: $($this.Text)", "Debug", [System.Windows.Forms.MessageBoxButtons]::OK, [System.Windows.Forms.MessageBoxIcon]::Information) | Out-Null
                     $script:APPEARANCE_SelectedTheme = $this.Tag
 
                     # Unselect all others
@@ -186,16 +185,20 @@ function Show-AppearanceView {
                         $b.ForeColor = $colors.Text
                         $b.FlatAppearance.BorderColor = $colors.Border
                         foreach ($c in $b.Controls) {
-                            if ($c -is [System.Windows.Forms.Panel]) { $c.BackColor = try { $b.Tag.AccentColor } catch { $colors.Accent } }
+                            if ($c -is [System.Windows.Forms.Panel]) { $c.BackColor = try { $b.Tag.AccentColor } catch { if ($script:APPEARANCE_Colors) { $script:APPEARANCE_Colors.Accent } else { [System.Drawing.Color]::FromArgb(255, 105, 180) } } }
                         }
                     }
 
                     # Select this one
-                    $this.BackColor = $accentColor
-                    $this.ForeColor = $colors.TextOnAccent
-                    $this.FlatAppearance.BorderColor = $accentColor
+                    $this.BackColor = if ($script:APPEARANCE_Colors) { $script:APPEARANCE_Colors.AccentHover } else { [System.Drawing.Color]::FromArgb(255, 182, 193) }
+                    $this.ForeColor = if ($script:APPEARANCE_Colors) { $script:APPEARANCE_Colors.TextOnAccent } else { [System.Drawing.Color]::White }
+                    $this.FlatAppearance.BorderColor = try { $this.Tag.AccentColor } catch { if ($script:APPEARANCE_Colors) { $script:APPEARANCE_Colors.Accent } else { [System.Drawing.Color]::FromArgb(255, 105, 180) } }
                     foreach ($c in $this.Controls) {
-                        if ($c -is [System.Windows.Forms.Panel]) { $c.BackColor = $accentColor }
+                        if ($c -is [System.Windows.Forms.Panel]) {
+                            $selAccent = try { $this.Tag.AccentColor } catch { $null }
+                            if (-not $selAccent) { $selAccent = if ($script:APPEARANCE_Colors) { $script:APPEARANCE_Colors.Accent } else { [System.Drawing.Color]::FromArgb(255, 105, 180) } }
+                            $c.BackColor = $selAccent
+                        }
                     }
 
                     if ($script:APPEARANCE_ApplyBtn) { $script:APPEARANCE_ApplyBtn.Enabled = $true }
@@ -242,14 +245,8 @@ function Show-AppearanceView {
 
         # Apply click handler
         $applyBtn.Add_Click({
-            [System.Windows.Forms.MessageBox]::Show("Apply clicked!", "Debug", [System.Windows.Forms.MessageBoxButtons]::OK, [System.Windows.Forms.MessageBoxIcon]::Information) | Out-Null
             if ($null -eq $script:APPEARANCE_SelectedTheme) {
-                [System.Windows.Forms.MessageBox]::Show(
-                    "Please select a theme first.",
-                    "Appearance",
-                    [System.Windows.Forms.MessageBoxButtons]::OK,
-                    [System.Windows.Forms.MessageBoxIcon]::Warning
-                ) | Out-Null
+                Write-Host "No theme selected" -ForegroundColor Yellow
                 return
             }
 
@@ -259,21 +256,10 @@ function Show-AppearanceView {
             try {
                 Write-Host "Applying theme: $themeId" -ForegroundColor Cyan
                 Invoke-Theme -ThemeId $themeId
-
-                [System.Windows.Forms.MessageBox]::Show(
-                    "$themeName theme applied successfully.",
-                    "Appearance",
-                    [System.Windows.Forms.MessageBoxButtons]::OK,
-                    [System.Windows.Forms.MessageBoxIcon]::Information
-                ) | Out-Null
+                Write-Host "$themeName theme applied successfully." -ForegroundColor Green
             }
             catch {
-                [System.Windows.Forms.MessageBox]::Show(
-                    "Failed to apply $themeName theme:`n$($_.Exception.Message)",
-                    "Appearance",
-                    [System.Windows.Forms.MessageBoxButtons]::OK,
-                    [System.Windows.Forms.MessageBoxIcon]::Error
-                ) | Out-Null
+                Write-Host "Failed to apply $themeName theme: $($_.Exception.Message)" -ForegroundColor Red
             }
         })
         $ContentPanel.Controls.Add($root)
