@@ -253,7 +253,7 @@ function Show-AppearanceView {
         $closeBtn.Cursor = [System.Windows.Forms.Cursors]::Hand
         $closeBtn.Add_Click({
             $script:APPEARANCE_SelectedTheme = $null
-        }).GetNewClosure()
+        }.GetNewClosure())
         $buttonPanel.Controls.Add($closeBtn)
 
         $root.Controls.Add($buttonPanel)
@@ -299,8 +299,7 @@ function Show-AppearanceView {
                     [System.Windows.Forms.MessageBoxIcon]::Error
                 ) | Out-Null
             }
-        }).GetNewClosure()
-
+        }.GetNewClosure())
         $ContentPanel.Controls.Add($root)
     }
     catch {
