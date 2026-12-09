@@ -69,8 +69,9 @@ function Show-AppearanceView {
             TextOnAccent   = [System.Drawing.Color]::White
         }
         if (Get-Command Get-ApplicationThemeColors -ErrorAction SilentlyContinue) {
-            try { $colors = Get-ApplicationThemeColors } catch { }
+            try { $colors = Get-ApplicationThemeColors; $script:APPEARANCE_Colors = $colors } catch { }
         }
+        if (-not $script:APPEARANCE_Colors) { $script:APPEARANCE_Colors = $colors }
 
         # Root container
         $root = New-Object System.Windows.Forms.Panel
@@ -124,6 +125,7 @@ function Show-AppearanceView {
 
         # Shared selection state
         $script:APPEARANCE_SelectedTheme = $null
+        $script:APPEARANCE_ApplyBtn = $null
 
         # Theme buttons
         $baseY = 130
@@ -151,59 +153,53 @@ function Show-AppearanceView {
                 $btn.Text = $themeName
                 $btn.Tag = $theme
                 $btn.Location = New-Object System.Drawing.Point(30, $baseY)
-                $btn.Size = New-Object System.Drawing.Size(380, 56)
+                $btn.Size = New-Object System.Drawing.Size(380, 48)
                 $btn.FlatStyle = [System.Windows.Forms.FlatStyle]::Flat
-                $btn.FlatAppearance.BorderSize = 2
+                $btn.FlatAppearance.BorderSize = 1
                 $btn.FlatAppearance.BorderColor = $colors.Border
-                $btn.BackColor = $accentColor
-                $btn.ForeColor = $colors.TextOnAccent
-                $btn.Font = New-Object System.Drawing.Font("Segoe UI", 11, [System.Drawing.FontStyle]::Bold)
+                $btn.BackColor = $colors.Surface
+                $btn.ForeColor = $colors.Text
+                $btn.Font = New-Object System.Drawing.Font("Segoe UI", 10.5, [System.Drawing.FontStyle]::Regular)
                 $btn.Cursor = [System.Windows.Forms.Cursors]::Hand
                 $btn.TextAlign = [System.Drawing.ContentAlignment]::MiddleLeft
+                $btn.Padding = New-Object System.Windows.Forms.Padding(16, 0, 0, 0)
 
-                # Accent color dot (left side)
+                # Accent color dot (left side, shows theme color)
                 $dot = New-Object System.Windows.Forms.Panel
-                $dot.Size = New-Object System.Drawing.Size(22, 22)
-                $dot.Location = New-Object System.Drawing.Point(18, 17)
+                $dot.Size = New-Object System.Drawing.Size(16, 16)
+                $dot.Location = New-Object System.Drawing.Point(14, 16)
                 $dot.BackColor = $accentColor
                 $btn.Controls.Add($dot)
 
-                # Theme name label (right of dot)
-                $nameLabel = New-Object System.Windows.Forms.Label
-                $nameLabel.Text = $themeName
-                $nameLabel.Location = New-Object System.Drawing.Point(52, 17)
-                $nameLabel.AutoSize = $true
-                $nameLabel.Font = New-Object System.Drawing.Font("Segoe UI", 11, [System.Drawing.FontStyle]::Bold)
-                $nameLabel.ForeColor = $colors.TextOnAccent
-                $nameLabel.BackColor = [System.Drawing.Color]::Transparent
-                $btn.Controls.Add($nameLabel)
-
                 # Forward clicks from child controls to button
                 $dot.Add_Click({
-                    $btn.PerformClick()
-                }.GetNewClosure())
-                $nameLabel.Add_Click({
-                    $btn.PerformClick()
+                    $this.Parent.PerformClick()
                 }.GetNewClosure())
 
                 $btn.Add_Click({
+                    [System.Windows.Forms.MessageBox]::Show("Theme clicked: $($this.Text)", "Debug", [System.Windows.Forms.MessageBoxButtons]::OK, [System.Windows.Forms.MessageBoxIcon]::Information) | Out-Null
                     $script:APPEARANCE_SelectedTheme = $this.Tag
 
                     # Unselect all others
                     foreach ($b in $themeButtons) {
-                        $accent = if ($b.Tag -is [hashtable] -and $b.Tag.Contains("AccentColor")) { $b.Tag["AccentColor"] } else { $colors.Accent }
-                        $b.BackColor = $accent
-                        $b.ForeColor = $colors.TextOnAccent
+                        $b.BackColor = $colors.Surface
+                        $b.ForeColor = $colors.Text
                         $b.FlatAppearance.BorderColor = $colors.Border
+                        foreach ($c in $b.Controls) {
+                            if ($c -is [System.Windows.Forms.Panel]) { $c.BackColor = try { $b.Tag.AccentColor } catch { $colors.Accent } }
+                        }
                     }
 
                     # Select this one
-                    $this.BackColor = $colors.AccentHover
+                    $this.BackColor = $accentColor
                     $this.ForeColor = $colors.TextOnAccent
-                    $this.FlatAppearance.BorderColor = $colors.Accent
+                    $this.FlatAppearance.BorderColor = $accentColor
+                    foreach ($c in $this.Controls) {
+                        if ($c -is [System.Windows.Forms.Panel]) { $c.BackColor = $accentColor }
+                    }
 
                     if ($script:APPEARANCE_ApplyBtn) { $script:APPEARANCE_ApplyBtn.Enabled = $true }
-                }.GetNewClosure())
+                })
 
                 # Store accent color for reset
                 if ($btn.Tag -is [hashtable]) {
@@ -239,27 +235,14 @@ function Show-AppearanceView {
         $applyBtn.Font = New-Object System.Drawing.Font("Segoe UI", 10, [System.Drawing.FontStyle]::Bold)
         $applyBtn.Cursor = [System.Windows.Forms.Cursors]::Hand
         $applyBtn.Enabled = $false
+        $script:APPEARANCE_ApplyBtn = $applyBtn
         $buttonPanel.Controls.Add($applyBtn)
-
-        $closeBtn = New-Object System.Windows.Forms.Button
-        $closeBtn.Text = "Close"
-        $closeBtn.Location = New-Object System.Drawing.Point(160, 0)
-        $closeBtn.Size = New-Object System.Drawing.Size(110, 36)
-        $closeBtn.FlatStyle = [System.Windows.Forms.FlatStyle]::Flat
-        $closeBtn.FlatAppearance.BorderSize = 0
-        $closeBtn.BackColor = [System.Drawing.Color]::Transparent
-        $closeBtn.ForeColor = $colors.Text
-        $closeBtn.Font = New-Object System.Drawing.Font("Segoe UI", 10)
-        $closeBtn.Cursor = [System.Windows.Forms.Cursors]::Hand
-        $closeBtn.Add_Click({
-            $script:APPEARANCE_SelectedTheme = $null
-        }.GetNewClosure())
-        $buttonPanel.Controls.Add($closeBtn)
 
         $root.Controls.Add($buttonPanel)
 
         # Apply click handler
         $applyBtn.Add_Click({
+            [System.Windows.Forms.MessageBox]::Show("Apply clicked!", "Debug", [System.Windows.Forms.MessageBoxButtons]::OK, [System.Windows.Forms.MessageBoxIcon]::Information) | Out-Null
             if ($null -eq $script:APPEARANCE_SelectedTheme) {
                 [System.Windows.Forms.MessageBox]::Show(
                     "Please select a theme first.",
@@ -270,18 +253,11 @@ function Show-AppearanceView {
                 return
             }
 
-            $themeId = if ($script:APPEARANCE_SelectedTheme -is [hashtable] -and $script:APPEARANCE_SelectedTheme.Contains("Id")) {
-                [string]$script:APPEARANCE_SelectedTheme.Id
-            } else {
-                [string]$script:APPEARANCE_SelectedTheme
-            }
-            $themeName = if ($script:APPEARANCE_SelectedTheme -is [hashtable] -and $script:APPEARANCE_SelectedTheme.Contains("Name")) {
-                [string]$script:APPEARANCE_SelectedTheme.Name
-            } else {
-                [string]$script:APPEARANCE_SelectedTheme
-            }
+            $themeId = try { [string]$script:APPEARANCE_SelectedTheme.Id } catch { [string]$script:APPEARANCE_SelectedTheme }
+            $themeName = try { [string]$script:APPEARANCE_SelectedTheme.Name } catch { [string]$script:APPEARANCE_SelectedTheme }
 
             try {
+                Write-Host "Applying theme: $themeId" -ForegroundColor Cyan
                 Invoke-Theme -ThemeId $themeId
 
                 [System.Windows.Forms.MessageBox]::Show(
@@ -299,7 +275,7 @@ function Show-AppearanceView {
                     [System.Windows.Forms.MessageBoxIcon]::Error
                 ) | Out-Null
             }
-        }.GetNewClosure())
+        })
         $ContentPanel.Controls.Add($root)
     }
     catch {
