@@ -134,8 +134,8 @@ function Show-AppearanceView {
             try {
                 # Parse accent color from hex
                 $accentColor = [System.Drawing.Color]::FromArgb(255, 105, 180)
-                $themeColor = if ($theme -and $theme.PSObject.Properties['Color']) { $theme.Color } else { $null }
-                if ($themeColor -and $themeColor.Trim()) {
+                $themeColor = try { $theme.Color } catch { $null }
+                if ($themeColor -and $themeColor.ToString().Trim()) {
                     try {
                         $hex = $themeColor.Trim().TrimStart("#")
                         $val = [int]::Parse($hex, [System.Globalization.NumberStyles]::HexNumber)
@@ -144,8 +144,8 @@ function Show-AppearanceView {
                     catch { }
                 }
 
-                $themeName = if ($theme -and $theme.PSObject.Properties['Name']) { $theme.Name } else { "Unknown" }
-                $themeId = if ($theme -and $theme.PSObject.Properties['Id']) { $theme.Id } else { $themeName }
+                $themeName = if ($theme -and $theme.Name) { $theme.Name } else { "Unknown" }
+                $themeId = if ($theme -and $theme.Id) { $theme.Id } else { $themeName }
 
                 $btn = New-Object System.Windows.Forms.Button
                 $btn.Text = $themeName
@@ -202,7 +202,7 @@ function Show-AppearanceView {
                     $this.ForeColor = $colors.TextOnAccent
                     $this.FlatAppearance.BorderColor = $colors.Accent
 
-                    $applyBtn.Enabled = $true
+                    if ($script:APPEARANCE_ApplyBtn) { $script:APPEARANCE_ApplyBtn.Enabled = $true }
                 }.GetNewClosure())
 
                 # Store accent color for reset

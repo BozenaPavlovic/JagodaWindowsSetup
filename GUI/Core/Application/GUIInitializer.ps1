@@ -117,11 +117,11 @@ function Load-UserSettings {
             Write-Host "  Notifications: $($settings.enableNotifications)" -ForegroundColor Gray
 
             # Apply settings to services if available
-            if (Get-Command Set-ApplicationTheme -ErrorAction SilentlyContinue) {
-                Set-ApplicationTheme $settings.baseTheme
+            if (Get-Command ApplyApplicationTheme -ErrorAction SilentlyContinue) {
+                ApplyApplicationTheme $settings.baseTheme
             }
-            if (Get-Command Set-AccentColor -ErrorAction SilentlyContinue) {
-                Set-AccentColor $settings.accentColor
+            if (Get-Command SetApplicationThemeAccentColor -ErrorAction SilentlyContinue) {
+                SetApplicationThemeAccentColor $settings.accentColor
             }
         }
     }

@@ -303,9 +303,9 @@ function Show-ProfilesView {
     function global:Profiles-GetAppDisplayText {
         param($app)
         $text = [string]$app.Name
-        if ($app.PSObject.Properties['Version'] -and $app.Version) { $text += " $($app.Version)" }
-        if ($app.PSObject.Properties['Category'] -and $app.Category) { $text += " [$($app.Category)]" }
-        if ($app.PSObject.Properties['Description'] -and $app.Description) { $text += " - $($app.Description)" }
+        if ($app.Version) { $text += " $($app.Version)" }
+        if ($app.Category) { $text += " [$($app.Category)]" }
+        if ($app.Description) { $text += " - $($app.Description)" }
         return $text
     }
 
@@ -324,8 +324,8 @@ function Show-ProfilesView {
                 $aid = $ref
             }
             else {
-                if ($ref.PSObject.Properties['AppId'] -and $ref.AppId) { $aid = [string]$ref.AppId }
-                elseif ($ref.PSObject.Properties['Id'] -and $ref.Id) { $aid = [string]$ref.Id }
+                if ($ref.AppId) { $aid = [string]$ref.AppId }
+                elseif ($ref.Id) { $aid = [string]$ref.Id }
             }
             if (-not [string]::IsNullOrWhiteSpace($aid)) {
                 $selectedSet[("Standard|" + $aid)] = $true
@@ -404,7 +404,7 @@ function Show-ProfilesView {
             if (-not $cb.Checked) { continue }
             $tag = $cb.Tag
             if ($null -eq $tag) { continue }
-            if ($tag.PSObject.Properties['Number']) {
+            if ($tag.Number) {
                 $refs += [PSCustomObject]@{
                     AppId  = [string]$tag.Number
                     Source = "Standard"
