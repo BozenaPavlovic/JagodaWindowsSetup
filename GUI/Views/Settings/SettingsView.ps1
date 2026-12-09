@@ -2,6 +2,8 @@
 <#
 .SYNOPSIS
     Strawberry Windows - Settings View.
+    Main controller for the Settings section.
+    Switches between settings panels via the secondary toolbar.
 #>
 
 . (Join-Path $PSScriptRoot "..\..\Services\ApplicationTheme\ApplicationThemeColors.ps1")
@@ -20,8 +22,7 @@ function Show-SettingsView {
         @{ Name = "TermsOfUse"; Text = "Terms of use" }
     ) -OnItemClick {
         param($name)
-        $root = $script:SET_Root
-        if ($root) { & $root.Tag["Switch"] $name }
+        & $script:SET_LoadPanel $name
     }
 
     $toolbar.Dock = [System.Windows.Forms.DockStyle]::Top
@@ -35,81 +36,52 @@ function Show-SettingsView {
 
     $script:SET_Root = $root
 
-    $switch = {
+    # Panel loader (dynamic, mirrors AppsView panel switching)
+    $loadPanel = {
         param($name)
 
         $root.Controls.Clear()
 
-        switch ($name) {
-
-            "General" {
-                $lbl = "General settings"
-            }
-
-            "Credits" {
-                $lbl = "Credits"
-            }
-
-            "About" {
-                $lbl = @"
-Strawberry Windows Setup
-
-A modular Windows configuration and application management tool developed using PowerShell.
-
-KEY FEATURES
-
-- Automated application installation and removal.
-- Predefined configuration profiles.
-- Windows theme and wallpaper customization.
-- Application management and update tracking.
-- Integration with local software repositories.
-- Activity logging and installation history.
-
-TECHNOLOGY
-
-- PowerShell 5.1+
-- Windows Forms
-- WinGet
-- Windows Registry
-
-PROJECT INFORMATION
-
-Application: Strawberry Windows Setup
-Developer: Božena Pavlović
-Platform: Windows 10 / Windows 11
-
-© 2026 Strawberry Windows Setup. All rights reserved.
-"@
-            }
-
-            "TermsOfUse" {
-                $lbl = "Terms of use"
-            }
-
-            default {
-                $lbl = $name
-            }
+        $panelMap = @{
+            "General"    = @{ File = "General\GeneralSettingsView.ps1"; Function = "Show-GeneralSettingsView" }
+            "Credits"    = @{ File = "CreditsView.ps1";               Function = "Show-CreditsView" }
+            "About"      = @{ File = "AboutView.ps1";                 Function = "Show-AboutView" }
+            "TermsOfUse" = @{ File = "TermsOfUseView.ps1";            Function = "Show-TermsOfUseView" }
         }
 
-        $label = New-Object System.Windows.Forms.Label
-        $label.Text = $lbl
-        $label.AutoSize = $false
-        $label.Location = New-Object System.Drawing.Point(20, 20)
-        $label.Size = New-Object System.Drawing.Size(
-            ($root.ClientSize.Width - 40),
-            ($root.ClientSize.Height - 40)
-        )
-        $label.Font = New-Object System.Drawing.Font(
-            "Segoe UI", 10, [System.Drawing.FontStyle]::Regular
-        )
-        $label.ForeColor = $colors.Foreground
-        $label.BackColor = $root.BackColor
+        if (-not $panelMap.ContainsKey($name)) {
+            Write-Warning "Settings panel not configured: $name"
+            return
+        }
 
-        $root.Controls.Add($label)
-        $toolbar.SetActiveItem($name)
+        $panel = $panelMap[$name]
+        $panelPath = Join-Path $PSScriptRoot $panel.File
+
+        if (-not (Test-Path -LiteralPath $panelPath -PathType Leaf)) {
+            Write-Warning "Settings panel not found: $panelPath"
+            return
+        }
+
+        . $panelPath
+
+        $command = Get-Command $panel.Function -ErrorAction SilentlyContinue
+        if ($null -eq $command) {
+            Write-Warning "Settings panel function not found: $($panel.Function)"
+            return
+        }
+
+        & $command -ContentPanel $root
+    }.GetNewClosure()
+
+    $script:SET_LoadPanel = $loadPanel
+
+    $root.Tag = @{ Switch = $loadPanel }
+
+    # Open General panel by default
+    & $loadPanel "General"
+
+    # Set active toolbar item (supported by SecondaryToolbar)
+    if ($toolbar.PSObject.Methods.Name -contains "SetActiveItem") {
+        $toolbar.SetActiveItem("General")
     }
-
-    $root.Tag = @{ Switch = $switch }
-
-    & $switch "General"
 }

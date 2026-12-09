@@ -35,12 +35,10 @@ $guiRoot = Join-Path $script:ProjectRoot "GUI"
 . (Join-Path $guiRoot "Core\Application\GUIInitializer.ps1")
 . (Join-Path $guiRoot "Core\Dependency\ServiceRegistry.ps1")
 
-# Load backend loader
+# Load backend loader (centralized: loads Logging, ProgramDatabase, InstallerHelpers,
+# Installers/Programs, ThemeCatalog/ThemeManager, CustomLinkSources)
 $backendLoaderPath = Join-Path $guiRoot "Integration\Backend\GUIBackendLoader.ps1"
 if (Test-Path -LiteralPath $backendLoaderPath -PathType Leaf) { . $backendLoaderPath }
-# Load installer backend at script scope so functions are available to GUI event handlers
-$installerEnginePath = Join-Path $script:ProjectRoot "Core\Installers\Programs.ps1"
-if (Test-Path -LiteralPath $installerEnginePath -PathType Leaf) { . $installerEnginePath }
 # Load shared components
 $navRailPath = Join-Path $guiRoot "Components\NavigationRail\NavigationRail.ps1"
 $navRailItemPath = Join-Path $guiRoot "Components\NavigationRail\NavRailItem.ps1"
