@@ -48,7 +48,7 @@ function New-ActionButton {
         $gfx = $button.CreateGraphics()
         $textSize = $gfx.MeasureString($button.Text, $button.Font)
         $gfx.Dispose()
-        $button.Width = [int]::Ceil($textSize.Width) + 32
+        $button.Width = [math]::Ceiling($textSize.Width) + 32
     }
 
     $updateAppearance = {
