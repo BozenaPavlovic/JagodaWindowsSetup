@@ -15,7 +15,6 @@ Add-Type -AssemblyName System.Drawing
 . (Join-Path $PSScriptRoot "..\..\Components\Icons\DrawnIcons.ps1")
 . (Join-Path $PSScriptRoot "..\..\Components\Buttons\ActionButton.ps1")
 . (Join-Path $PSScriptRoot "..\..\Components\Notifications\ToastNotification.ps1")
-. (Join-Path $PSScriptRoot "..\..\Components\SecondaryToolbar\SecondaryToolbar.ps1")
 
 # Load shared paths (DataFolder / PhotosFolder)
 $pathsModule = Join-Path $PSScriptRoot "..\..\..\Core\Paths.ps1"
@@ -30,34 +29,24 @@ function Show-WallpapersView {
 
     $ContentPanel.Controls.Clear()
 
-    # Shared state
-    $script:WP_SelectedCard = $null
-    $script:WP_SelectedPath = $null
-    $script:WP_ThumbSize = 160
-    $script:WP_CardWidth = 230
-    $script:WP_ImageHeight = 145
-    $script:WP_Thumbnails = @()
-
-    # ==========================================
-    # ROOT CONTAINER (scrollable)
-    # ==========================================
-    $root = New-Object System.Windows.Forms.Panel
-    $root.Name = "WP_Root"
-    $root.Dock = [System.Windows.Forms.DockStyle]::Fill
-    $root.BackColor = $colors.Background
-    $root.AutoScroll = $true
-
-    # ==========================================
-    # SECONDARY TOOLBAR (Add your Wallpaper button)
-    # ==========================================
-    $secToolbar = New-SecondaryToolbar -Height 48 -Items @(
-        @{ Name = "Wallpapers"; Text = "Wallpapers" }
-    ) -OnItemClick {
-        param($name)
-        # Single item toolbar - no action needed
+    # Get global secondary toolbar from MainWindow
+    $mainForm = Get-MainForm
+    $secToolbar = (Get-SecondaryToolbar)
+    if (-not $secToolbar) {
+        if (-not $secToolbar) { throw "GlobalSecondaryToolbar not found" }
     }
-    $secToolbar.Dock = [System.Windows.Forms.DockStyle]::Top
-    $root.Controls.Add($secToolbar) | Out-Null
+
+    # Update toolbar items for Wallpapers section
+    $secToolbar.SetItems(
+        @(
+            @{ Name = "Wallpapers"; Text = "Wallpapers" }
+        ),
+        {
+            param($name)
+            # Single item toolbar - no action needed
+        }
+    )
+    $secToolbar.Visible = $true
 
     # Add "Add your Wallpaper" button to the right side of toolbar
     $plusIcon = New-DrawnIconBitmap -Name "plus" -Size 20 -Color $colors.TextOnAccent
@@ -114,16 +103,28 @@ function Show-WallpapersView {
     $addBtn.Dock = [System.Windows.Forms.DockStyle]::Right
     $secToolbar.Controls.Add($addBtn)
 
-    # Inner content panel with horizontal margins (positioned below toolbar via Dock)
-    $content = New-Object System.Windows.Forms.Panel
-    $content.Name = "WP_Content"
-    $content.Location = New-Object System.Drawing.Point(28, 28)
-    $content.AutoSize = $true
-    $content.BackColor = [System.Drawing.Color]::Transparent
-    $root.Controls.Add($content)
+    # Store reference for cleanup
+    $script:WP_SecToolbarRef = $secToolbar
+    $script:WP_AddBtnRef = $addBtn
 
-    # Gallery will be positioned below toolbar via margin
-    $galleryTopMargin = 56
+    # Shared state
+    $script:WP_SelectedCard = $null
+    $script:WP_SelectedPath = $null
+    $script:WP_ThumbSize = 160
+    $script:WP_CardWidth = 230
+    $script:WP_ImageHeight = 145
+    $script:WP_Thumbnails = @()
+
+    # ==========================================
+    # ROOT CONTAINER (scrollable, with 24px margins)
+    # ==========================================
+    $root = New-Object System.Windows.Forms.Panel
+    $root.Name = "WP_Root"
+    $root.Dock = [System.Windows.Forms.DockStyle]::Fill
+    $root.BackColor = $colors.Background
+    $root.AutoScroll = $true
+    $root.Padding = New-Object System.Windows.Forms.Padding(28, 28, 0, 28)
+    $ContentPanel.Controls.Add($root) | Out-Null
 
     # ==========================================
     # HELPER: Dispose thumbnails

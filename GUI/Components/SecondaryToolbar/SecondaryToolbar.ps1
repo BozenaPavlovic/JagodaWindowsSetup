@@ -115,5 +115,48 @@ function New-SecondaryToolbar {
         return $this.Tag["ActiveItem"]
     } | Out-Null
 
+    $toolbar | Add-Member -MemberType ScriptMethod -Name SetItems -Value {
+        param([array]$NewItems, [scriptblock]$NewOnItemClick)
+        $this.Controls.Clear()
+        $this.Tag["Items"] = @{}
+        $this.Tag["OnItemClick"] = $NewOnItemClick
+        $this.Tag["ActiveItem"] = if ($NewItems.Count -gt 0) { $NewItems[0].Name } else { "" }
+        $c = $this.Tag["Colors"]
+        $itemWidth = 160
+        $x = 0
+        foreach ($item in $NewItems) {
+            $btn = New-Object System.Windows.Forms.Button
+            $btn.Size = New-Object System.Drawing.Size($itemWidth, $this.Height)
+            $btn.Location = New-Object System.Drawing.Point($x, 0)
+            $btn.FlatStyle = [System.Windows.Forms.FlatStyle]::Flat
+            $btn.FlatAppearance.BorderSize = 0
+            $btn.FlatAppearance.MouseDownBackColor = [System.Drawing.Color]::Transparent
+            $btn.FlatAppearance.MouseOverBackColor = $c.SurfaceHover
+            $btn.BackColor = [System.Drawing.Color]::Transparent
+            $btn.Cursor = [System.Windows.Forms.Cursors]::Hand
+            $btn.Text = $item.Text
+            $btn.Font = New-Font 10
+            $btn.ForeColor = if ($item.Name -eq $this.Tag["ActiveItem"]) { $c.Text } else { $c.TextSecondary }
+            $btn.Tag = @{ Name = $item.Name }
+            $btn.add_Click({
+                $tb = $this.Parent
+                $tag = $tb.Tag
+                $name = $this.Tag["Name"]
+                $tag["ActiveItem"] = $name
+                foreach ($ctrl in $tb.Controls) {
+                    if ($ctrl -is [System.Windows.Forms.Button]) {
+                        $ctrl.ForeColor = if ($ctrl.Tag["Name"] -eq $name) { $c.Text } else { $c.TextSecondary }
+                        $ctrl.BackColor = if ($ctrl.Tag["Name"] -eq $name) { $c.SurfaceHover } else { [System.Drawing.Color]::Transparent }
+                    }
+                }
+                $cb = $tag["OnItemClick"]
+                if ($cb) { & $cb $name }
+            })
+            $this.Controls.Add($btn)
+            $this.Tag["Items"][$item.Name] = $btn
+            $x += $itemWidth
+        }
+    } | Out-Null
+
     return $toolbar
 }

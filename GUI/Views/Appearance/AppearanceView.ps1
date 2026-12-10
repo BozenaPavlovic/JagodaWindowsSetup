@@ -55,6 +55,25 @@ function Show-AppearanceView {
     try {
         $ContentPanel.Controls.Clear()
 
+        # Get global secondary toolbar from MainWindow
+        $mainForm = Get-MainForm
+        $secToolbar = (Get-SecondaryToolbar)
+        if (-not $secToolbar) {
+            if (-not $secToolbar) { throw "GlobalSecondaryToolbar not found" }
+        }
+
+        # Update toolbar items for Appearance section
+        $secToolbar.SetItems(
+            @(
+                @{ Name = "Appearance"; Text = "Appearance" }
+            ),
+            {
+                param($name)
+                # Single item - no action needed
+            }
+        )
+        $secToolbar.Visible = $true
+
         # Theme colors with hardcoded fallback defaults
         $colors = @{
             Background     = [System.Drawing.Color]::FromArgb(250, 250, 250)
@@ -79,31 +98,8 @@ function Show-AppearanceView {
         $root.Dock = [System.Windows.Forms.DockStyle]::Fill
         $root.BackColor = $colors.Background
         $root.AutoScroll = $true
-
-        # Title card
-        $titleCard = New-Object System.Windows.Forms.Panel
-        $titleCard.Location = New-Object System.Drawing.Point(28, 28)
-        $titleCard.Size = New-Object System.Drawing.Size(420, 80)
-        $titleCard.BackColor = [System.Drawing.Color]::White
-        $titleCard.BorderStyle = [System.Windows.Forms.BorderStyle]::FixedSingle
-
-        $title = New-Object System.Windows.Forms.Label
-        $title.Text = "WINDOWS THEMES"
-        $title.Font = New-Object System.Drawing.Font("Segoe UI", 16, [System.Drawing.FontStyle]::Bold)
-        $title.AutoSize = $true
-        $title.Location = New-Object System.Drawing.Point(16, 14)
-        $title.ForeColor = $colors.Text
-        $titleCard.Controls.Add($title)
-
-        $subtitle = New-Object System.Windows.Forms.Label
-        $subtitle.Text = "Choose an accent color for Strawberry Windows."
-        $subtitle.AutoSize = $true
-        $subtitle.Location = New-Object System.Drawing.Point(18, 46)
-        $subtitle.Font = New-Object System.Drawing.Font("Segoe UI", 11)
-        $subtitle.ForeColor = $colors.TextSecondary
-        $titleCard.Controls.Add($subtitle)
-
-        $root.Controls.Add($titleCard)
+        $root.Padding = New-Object System.Windows.Forms.Padding(28, 28, 0, 28)
+        $ContentPanel.Controls.Add($root) | Out-Null
 
         # Available themes from backend
         $availableThemes = @()

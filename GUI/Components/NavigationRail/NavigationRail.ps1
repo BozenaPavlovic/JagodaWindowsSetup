@@ -1,7 +1,6 @@
 ﻿<#
 .SYNOPSIS
     Strawberry Windows - Navigation Rail component.
-    Microsoft Weather-style left navigation rail.
     Full-height, directly below the native title bar.
     Default COLLAPSED (icons only). Square toggle at the top expands/collapses.
     Smooth, non-blocking width transition. Settings anchored at the bottom.

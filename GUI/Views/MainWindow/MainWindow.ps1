@@ -4,7 +4,10 @@
     Composition (top to bottom):
       1. Native Windows title bar (Form.Text + Form.Icon).
       2. Application toolbar (full width, square navigation toggle at left).
-      3. Working area: NavigationRail (left) + Content (right).
+      3. Working area: LayoutPanel with 2 columns x 2 rows:
+         - Col 0, Row 0-1: Navigation Rail (full height)
+         - Col 1, Row 0: Secondary Toolbar (next to rail, below app toolbar)
+         - Col 1, Row 1: Content (below secondary toolbar)
 #>
 
 Add-Type -AssemblyName System.Windows.Forms
@@ -22,54 +25,52 @@ $script:MainForm.MinimumSize = New-Object System.Drawing.Size(900, 600)
 $script:MainForm.BackColor = [System.Drawing.Color]::FromArgb(255, 255, 255)
 
 # ==========================================
-# WORKING AREA LAYOUT (Rail | Content)
+# LAYOUT PANEL (Rail | [Toolbar + Content])
 # ==========================================
 
 $script:LayoutPanel = New-Object System.Windows.Forms.TableLayoutPanel
 $script:LayoutPanel.Dock = [System.Windows.Forms.DockStyle]::Fill
 $script:LayoutPanel.ColumnCount = 2
-$script:LayoutPanel.RowCount = 1
+$script:LayoutPanel.RowCount = 2
 $script:LayoutPanel.Padding = New-Object System.Windows.Forms.Padding(0)
 $script:LayoutPanel.Margin = New-Object System.Windows.Forms.Padding(0)
 
-# Column 0: Navigation Rail (absolute width, follows the rail's animated width; default collapsed = 64)
+# Column 0: Navigation Rail (absolute width = 64 collapsed)
 [void]$script:LayoutPanel.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle([System.Windows.Forms.SizeType]::Absolute, 64)))
 # Column 1: Content area (fills remaining)
 [void]$script:LayoutPanel.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle([System.Windows.Forms.SizeType]::Percent, 100)))
 
-# Single row: fills entire height
+# Row 0: Secondary toolbar (fixed height = 48)
+[void]$script:LayoutPanel.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 48)))
+# Row 1: Content (fills remaining)
 [void]$script:LayoutPanel.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Percent, 100)))
 
-# Navigation Rail container (Column 0, Row 0)
+# Navigation Rail container (Column 0, spans both rows)
 $script:NavRailPanel = New-Object System.Windows.Forms.Panel
 $script:NavRailPanel.Dock = [System.Windows.Forms.DockStyle]::Fill
 $script:NavRailPanel.Margin = New-Object System.Windows.Forms.Padding(0)
 $script:NavRailPanel.Padding = New-Object System.Windows.Forms.Padding(0)
 $script:LayoutPanel.Controls.Add($script:NavRailPanel, 0, 0)
+$script:LayoutPanel.SetRowSpan($script:NavRailPanel, 2)
 
-# Content area container (Column 1, Row 0)
-$script:ContentPanel = New-Object System.Windows.Forms.Panel
-$script:ContentPanel.Dock = [System.Windows.Forms.DockStyle]::Fill
-$script:ContentPanel.Margin = New-Object System.Windows.Forms.Padding(0)
-$script:ContentPanel.Padding = New-Object System.Windows.Forms.Padding(24)
-$script:ContentPanel.BackColor = [System.Drawing.Color]::FromArgb(250, 250, 250)
-$script:ContentPanel.AutoScroll = $true
-$script:LayoutPanel.Controls.Add($script:ContentPanel, 1, 0)
-
-# ==========================================
-# SECONDARY TOOLBAR (shown only in Add your Links section)
-# Docked at top of ContentPanel (right side only), below ApplicationToolbar.
-# Tabs: "Add your link" and "Your Links"
-# ==========================================
-
-$script:SecondaryToolbar = New-SecondaryToolbar -Height 40 -OnItemClick {
+# SECONDARY TOOLBAR (Column 1, Row 0 - next to nav rail, below app toolbar)
+$script:SecondaryToolbar = New-SecondaryToolbar -Height 48 -Items @() -OnItemClick {
     param($panelName)
-    # Handled by the Add your Links view via Show-AddYourLinksView wiring.
     Write-Host "Secondary toolbar tab: $panelName" -ForegroundColor Gray
 }
 $script:SecondaryToolbar.Visible = $false
-$script:SecondaryToolbar.Dock = [System.Windows.Forms.DockStyle]::Top
-$script:ContentPanel.Controls.Add($script:SecondaryToolbar) | Out-Null
+$script:SecondaryToolbar.Dock = [System.Windows.Forms.DockStyle]::Fill
+$script:SecondaryToolbar.Name = "GlobalSecondaryToolbar"
+$script:LayoutPanel.Controls.Add($script:SecondaryToolbar, 1, 0)
+
+# Content area container (Column 1, Row 1)
+$script:ContentPanel = New-Object System.Windows.Forms.Panel
+$script:ContentPanel.Dock = [System.Windows.Forms.DockStyle]::Fill
+$script:ContentPanel.Margin = New-Object System.Windows.Forms.Padding(0)
+$script:ContentPanel.Padding = New-Object System.Windows.Forms.Padding(0, 0, 24, 24)
+$script:ContentPanel.BackColor = [System.Drawing.Color]::FromArgb(250, 250, 250)
+$script:ContentPanel.AutoScroll = $true
+$script:LayoutPanel.Controls.Add($script:ContentPanel, 1, 1)
 
 # Add working area (Fill), then ApplicationToolbar (Top) at Form level.
 $script:MainForm.Controls.Add($script:LayoutPanel) | Out-Null

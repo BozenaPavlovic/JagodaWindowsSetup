@@ -6,8 +6,6 @@
 #>
 
 . (Join-Path $PSScriptRoot "..\..\Services\ApplicationTheme\ApplicationThemeColors.ps1")
-. (Join-Path $PSScriptRoot "..\..\Components\SecondaryToolbar\SecondaryToolbar.ps1")
-. (Join-Path $PSScriptRoot "..\..\Components\BottomToolbar\BottomToolbar.ps1")
 . (Join-Path $PSScriptRoot "..\..\Integration\Backend\Apps\AppsIntegration.ps1")
 
 function Show-AppsView {
@@ -42,6 +40,50 @@ function Show-AppsView {
 
     $ContentPanel.Controls.Clear()
     $colors = Get-ApplicationThemeColors
+
+    # Get global secondary toolbar from MainWindow
+    $mainForm = Get-MainForm
+    $secToolbar = (Get-SecondaryToolbar)
+    if (-not $secToolbar) {
+        if (-not $secToolbar) { throw "GlobalSecondaryToolbar not found" }
+    }
+
+    # Update toolbar items for Apps section
+    $secToolbar.SetItems(
+        @(
+            @{ Name = "All";                  Text = "All" }
+            @{ Name = "Browsers";             Text = "Browsers" }
+            @{ Name = "Communication";        Text = "Communication" }
+            @{ Name = "Development";          Text = "Development" }
+            @{ Name = "GraphicsDesign";       Text = "Graphics & Design" }
+            @{ Name = "Multimedia";           Text = "Multimedia" }
+            @{ Name = "OfficeProductivity";   Text = "Office & Productivity" }
+            @{ Name = "Utilities";            Text = "Utilities" }
+            @{ Name = "Security";             Text = "Security" }
+            @{ Name = "System";               Text = "System" }
+            @{ Name = "Installer";            Text = "Installer" }
+        ),
+        {
+            param($name)
+            $panelMap = @{
+                "All"                = "AllAppsPanel"
+                "Browsers"           = "BrowsersPanel"
+                "Communication"      = "CommunicationPanel"
+                "Development"        = "DevelopmentPanel"
+                "GraphicsDesign"     = "GraphicsDesignPanel"
+                "Multimedia"         = "MultimediaPanel"
+                "OfficeProductivity" = "OfficeProductivityPanel"
+                "Utilities"          = "UtilitiesPanel"
+                "Security"           = "SecurityPanel"
+                "System"             = "SystemPanel"
+                "Installer"          = "InstallerPanel"
+            }
+            if ($panelMap.ContainsKey($name) -and $null -ne $script:APPS_LoadPanel) {
+                & $script:APPS_LoadPanel $panelMap[$name]
+            }
+        }
+    )
+    $secToolbar.Visible = $true
 
     # Main content area
     $appsContent = New-Object System.Windows.Forms.Panel
@@ -80,60 +122,6 @@ function Show-AppsView {
 
     # Make loader available to toolbar click handler
     $script:APPS_LoadPanel = $loadPanel
-
-    # Category toolbar
-    $toolbar = New-SecondaryToolbar -Height 40 -Items @(
-        @{ Name = "All";                  Text = "All" },
-        @{ Name = "Browsers";             Text = "Browsers" },
-        @{ Name = "Communication";        Text = "Communication" },
-        @{ Name = "Development";          Text = "Development" },
-        @{ Name = "GraphicsDesign";       Text = "Graphics & Design" },
-        @{ Name = "Multimedia";           Text = "Multimedia" },
-        @{ Name = "OfficeProductivity";   Text = "Office & Productivity" },
-        @{ Name = "Utilities";            Text = "Utilities" },
-        @{ Name = "Security";             Text = "Security" },
-        @{ Name = "System";               Text = "System" },
-        @{ Name = "Installer";            Text = "Installer" }
-    ) -OnItemClick {
-        param($name)
-
-        $panelMap = @{
-            "All"                = "AllAppsPanel"
-            "Browsers"           = "BrowsersPanel"
-            "Communication"      = "CommunicationPanel"
-            "Development"        = "DevelopmentPanel"
-            "GraphicsDesign"     = "GraphicsDesignPanel"
-            "Multimedia"         = "MultimediaPanel"
-            "OfficeProductivity" = "OfficeProductivityPanel"
-            "Utilities"          = "UtilitiesPanel"
-            "Security"           = "SecurityPanel"
-            "System"             = "SystemPanel"
-            "Installer"          = "InstallerPanel"
-        }
-
-        if ($panelMap.ContainsKey($name) -and
-            $null -ne $script:APPS_LoadPanel) {
-            & $script:APPS_LoadPanel $panelMap[$name]
-        }
-    }
-
-    $toolbar.Dock = [System.Windows.Forms.DockStyle]::Top
-
-    # Bottom toolbar
-    $bottomToolbar = New-BottomToolbar -Height 40 -Items @(
-        @{ Name = "Install"; Text = "Install" }
-    ) -OnItemClick {
-        param($name)
-
-        if ($name -eq "Install") {
-            & $script:APPS_InstallSelected
-        }
-    }
-    $bottomToolbar.Dock = [System.Windows.Forms.DockStyle]::Bottom
-
-    # Cache install button reference at script scope (avoids closure issues with
-    # PowerShell 5.1 locals not surviving into script-scoped scriptblocks).
-    $script:APPS_InstallBtn = $bottomToolbar.Tag["Items"]["Install"]
 
     # ==========================================
     # INSTALL SELECTED APPLICATIONS
@@ -228,15 +216,12 @@ function Show-AppsView {
 
     # Add controls
     $ContentPanel.Controls.Add($appsContent)
-    $ContentPanel.Controls.Add($bottomToolbar)
-    $ContentPanel.Controls.Add($toolbar)
 
     # Open All panel
     $loadPanel.Invoke("AllAppsPanel")
 
-    # Set active category, if supported by toolbar
-    if ($null -ne $toolbar -and
-        $toolbar.PSObject.Methods.Name -contains "SetActiveItem") {
-        $toolbar.SetActiveItem("All")
+    # Set active category on global toolbar
+    if ($secToolbar.PSObject.Methods.Name -contains "SetActiveItem") {
+        $secToolbar.SetActiveItem("All")
     }
 }

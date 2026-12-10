@@ -26,8 +26,6 @@ function Show-SourcesPanel {
         $GuiRoot
     )
 
-    $ContentPanel.Controls.Clear()
-
     $srcSection = New-Object System.Windows.Forms.Panel
     $srcSection.Dock = [System.Windows.Forms.DockStyle]::Fill
     $srcSection.BackColor = [System.Drawing.Color]::Transparent

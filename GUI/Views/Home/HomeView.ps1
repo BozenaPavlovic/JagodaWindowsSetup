@@ -196,43 +196,59 @@ function Show-HomeView {
     $ContentPanel.Controls.Clear()
     $colors = Get-ApplicationThemeColors
 
-    $bg     = $colors.Background
-    $cardC  = $colors.Surface
-    $border = $colors.Border
-    $text   = $colors.Text
-    $subtle = $colors.TextSecondary
+    # Get global secondary toolbar from MainWindow
+    $mainForm = Get-MainForm
+    $secToolbar = (Get-SecondaryToolbar)
+    if (-not $secToolbar) {
+        if (-not $secToolbar) { throw "GlobalSecondaryToolbar not found" }
+    }
+
+    # Update toolbar items for Home section
+    $secToolbar.SetItems(
+        @(
+            @{ Name = "Home"; Text = "Home" }
+        ),
+        {
+            param($name)
+            # Single item - no action needed
+        }
+    )
+    $secToolbar.Visible = $true
 
     $root = New-Object System.Windows.Forms.Panel
     $root.Name = "HomeRoot"
     $root.Dock = [System.Windows.Forms.DockStyle]::Fill
-    $root.BackColor = $bg
-    $root.Padding = New-Object System.Windows.Forms.Padding(28)
+    $root.BackColor = $colors.Background
+    $root.Padding = New-Object System.Windows.Forms.Padding(28, 28, 0, 28)
     $root.AutoScroll = $true
+    $ContentPanel.Controls.Add($root) | Out-Null
 
     # Heading
     $heading = New-Object System.Windows.Forms.Label
     $heading.Text = "Welcome to Strawberry Windows"
     $heading.AutoSize = $true
     $heading.Font = New-Object System.Drawing.Font("Segoe UI", 22, [System.Drawing.FontStyle]::Bold)
-    $heading.ForeColor = $text
+    $heading.ForeColor = $colors.Text
     $heading.BackColor = [System.Drawing.Color]::Transparent
-    $heading.Location = New-Object System.Drawing.Point(28, 24)
+    $heading.Location = New-Object System.Drawing.Point(0, 0)
+    $root.Controls.Add($heading)
 
     # Supporting text
     $sub = New-Object System.Windows.Forms.Label
     $sub.Text = "Manage applications, profiles, wallpapers and updates in one place."
     $sub.AutoSize = $true
     $sub.Font = New-Object System.Drawing.Font("Segoe UI", 11, [System.Drawing.FontStyle]::Regular)
-    $sub.ForeColor = $subtle
+    $sub.ForeColor = $colors.TextSecondary
     $sub.BackColor = [System.Drawing.Color]::Transparent
-    $sub.Location = New-Object System.Drawing.Point(30, 66)
+    $sub.Location = New-Object System.Drawing.Point(2, 42)
+    $root.Controls.Add($sub)
 
     # Cards (2 columns x 2 rows, fixed positions)
     $cardWidth = 320
     $cardHeight = 132
     $gap = 16
-    $startX = 28
-    $startY = 110
+    $startX = 0
+    $startY = 78
 
     $defs = @(
         @{ T = "Apps"; D = "Install, update and remove applications." },
@@ -248,7 +264,7 @@ function Show-HomeView {
         $x = $startX + $col * ($cardWidth + $gap)
         $y = $startY + $row * ($cardHeight + $gap)
 
-        $c = New-HomeCard -Title $d.T -Description $d.D -CardColor $cardC -BorderColor $border -TitleColor $text -TextColor $subtle
+        $c = New-HomeCard -Title $d.T -Description $d.D -CardColor $colors.Surface -BorderColor $colors.Border -TitleColor $colors.Text -TextColor $colors.TextSecondary
         $c.Location = New-Object System.Drawing.Point($x, $y)
         $c.Cursor = [System.Windows.Forms.Cursors]::Hand
 
@@ -276,15 +292,12 @@ function Show-HomeView {
         $index++
     }
 
-    $root.Controls.Add($sub)
-    $root.Controls.Add($heading)
-
     # ==========================================
     # SYSTEM INFORMATION PANEL (below cards)
     # ==========================================
     $sysPanel = New-Object System.Windows.Forms.Panel
     $sysPanel.Name = "SystemInformationPanel"
-    $sysPanel.Location = New-Object System.Drawing.Point(28, 410)
+    $sysPanel.Location = New-Object System.Drawing.Point(0, 338)
     $sysPanel.Size = New-Object System.Drawing.Size(680, 320)
     $sysPanel.Anchor = [System.Windows.Forms.AnchorStyles]::Top -bor [System.Windows.Forms.AnchorStyles]::Left -bor [System.Windows.Forms.AnchorStyles]::Right
     $sysPanel.AutoScroll = $true
@@ -336,6 +349,4 @@ function Show-HomeView {
         }
     }
     $sysInfo.Text = Format-HomeSystemInformation -SystemInfo $script:HOME_CachedSystemInfo
-
-    $ContentPanel.Controls.Add($root)
 }

@@ -25,8 +25,6 @@ function Show-AppsPanel {
         $GuiRoot
     )
 
-    $ContentPanel.Controls.Clear()
-
     $appSection = New-Object System.Windows.Forms.Panel
     $appSection.Dock = [System.Windows.Forms.DockStyle]::Fill
     $appSection.BackColor = [System.Drawing.Color]::Transparent

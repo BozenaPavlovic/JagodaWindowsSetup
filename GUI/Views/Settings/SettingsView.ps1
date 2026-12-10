@@ -7,7 +7,6 @@
 #>
 
 . (Join-Path $PSScriptRoot "..\..\Services\ApplicationTheme\ApplicationThemeColors.ps1")
-. (Join-Path $PSScriptRoot "..\..\Components\SecondaryToolbar\SecondaryToolbar.ps1")
 
 function Show-SettingsView {
     param($ContentPanel)
@@ -15,18 +14,24 @@ function Show-SettingsView {
     $ContentPanel.Controls.Clear()
     $colors = Get-ApplicationThemeColors
 
-    $toolbar = New-SecondaryToolbar -Height 40 -Items @(
-        @{ Name = "General";    Text = "General" },
-        @{ Name = "Credits";    Text = "Credits" },
-        @{ Name = "About";      Text = "About" },
-        @{ Name = "TermsOfUse"; Text = "Terms of use" }
-    ) -OnItemClick {
-        param($name)
-        & $script:SET_LoadPanel $name
-    }
+    # Get global secondary toolbar
+    $secToolbar = Get-SecondaryToolbar
+    if (-not $secToolbar) { throw "GlobalSecondaryToolbar not found" }
 
-    $toolbar.Dock = [System.Windows.Forms.DockStyle]::Top
-    $ContentPanel.Controls.Add($toolbar) | Out-Null
+    # Update toolbar items for Settings section
+    $secToolbar.SetItems(
+        @(
+            @{ Name = "General";    Text = "General" }
+            @{ Name = "Credits";    Text = "Credits" }
+            @{ Name = "About";      Text = "About" }
+            @{ Name = "TermsOfUse"; Text = "Terms of use" }
+        ),
+        {
+            param($name)
+            & $script:SET_LoadPanel $name
+        }
+    )
+    $secToolbar.Visible = $true
 
     $root = New-Object System.Windows.Forms.Panel
     $root.Dock = [System.Windows.Forms.DockStyle]::Fill
@@ -81,7 +86,7 @@ function Show-SettingsView {
     & $loadPanel "General"
 
     # Set active toolbar item (supported by SecondaryToolbar)
-    if ($toolbar.PSObject.Methods.Name -contains "SetActiveItem") {
-        $toolbar.SetActiveItem("General")
+    if ($secToolbar.PSObject.Methods.Name -contains "SetActiveItem") {
+        $secToolbar.SetActiveItem("General")
     }
 }

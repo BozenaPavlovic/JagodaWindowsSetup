@@ -68,6 +68,25 @@ function Show-ProfilesView {
     $ContentPanel.Controls.Clear()
     $colors = Get-ApplicationThemeColors
 
+    # Get global secondary toolbar from MainWindow
+    $mainForm = Get-MainForm
+    $secToolbar = (Get-SecondaryToolbar)
+    if (-not $secToolbar) {
+        if (-not $secToolbar) { throw "GlobalSecondaryToolbar not found" }
+    }
+
+    # Update toolbar items for Profiles section
+    $secToolbar.SetItems(
+        @(
+            @{ Name = "Profiles"; Text = "Profiles" }
+        ),
+        {
+            param($name)
+            # Single item - no action needed
+        }
+    )
+    $secToolbar.Visible = $true
+
     # ==========================================
     # VIEW STATE (script scope - accessible from event handlers)
     # ==========================================
@@ -84,7 +103,9 @@ function Show-ProfilesView {
     $mainContainer.Dock = [System.Windows.Forms.DockStyle]::Fill
     $mainContainer.BackColor = $colors.Background
     $mainContainer.AutoScroll = $true
+    $mainContainer.Padding = New-Object System.Windows.Forms.Padding(28, 28, 0, 28)
     $script:PROFILES_MainContainer = $mainContainer
+    $ContentPanel.Controls.Add($mainContainer) | Out-Null
 
     # ==========================================
     # OVERVIEW PANEL

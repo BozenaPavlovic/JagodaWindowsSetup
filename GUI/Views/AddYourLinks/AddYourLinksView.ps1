@@ -1,8 +1,7 @@
 <#
 .SYNOPSIS
     Strawberry Windows - Add your Links View.
-    Modern, theme-aware page for managing custom software link sources and
-    discovering installers from connected directories.
+    Control panel shell: toolbar + instructions only. Panels load into ContentPanel.
 #>
 
 # Load shared, theme-aware components
@@ -12,7 +11,6 @@ $guiRoot = Join-Path $PSScriptRoot "..\.."
 . (Join-Path $guiRoot "Components\Icons\DrawnIcons.ps1")
 . (Join-Path $guiRoot "Components\Buttons\IconButton.ps1")
 . (Join-Path $guiRoot "Components\Buttons\ActionButton.ps1")
-. (Join-Path $guiRoot "Components\SecondaryToolbar\SecondaryToolbar.ps1")
 
 # Dot-source panel files (each panel has its own file)
 . (Join-Path $PSScriptRoot "SourcesPanel.ps1")
@@ -139,67 +137,61 @@ function Show-AddYourLinksView {
     $fontBody    = New-Font 10
 
     # ------------------------------------------------------------------
-    # Root panel
+    # Simple instruction text
     # ------------------------------------------------------------------
-    $root = New-Object System.Windows.Forms.Panel
-    $root.Dock = [System.Windows.Forms.DockStyle]::Fill
-    $root.BackColor = $colors.Background
-    $root.Padding = New-Object System.Windows.Forms.Padding(28)
-    $root.AutoScroll = $true
+    $instruction = New-Object System.Windows.Forms.Label
+    $instruction.Text = "Select a section below:"
+    $instruction.Font = $fontSection
+    $instruction.ForeColor = $colors.Text
+    $instruction.BackColor = [System.Drawing.Color]::Transparent
+    $instruction.AutoSize = $true
+    $instruction.Location = New-Object System.Drawing.Point(0, 0)
 
     # ------------------------------------------------------------------
-    # Content area for panel switching
+    # Panel switcher (loads panels directly into ContentPanel)
     # ------------------------------------------------------------------
-    $contentArea = New-Object System.Windows.Forms.Panel
-    $contentArea.Dock = [System.Windows.Forms.DockStyle]::Fill
-    $contentArea.BackColor = [System.Drawing.Color]::Transparent
-
-    # ------------------------------------------------------------------
-    # Secondary toolbar (3 sections)
-    # ------------------------------------------------------------------
-    $toolbar = New-SecondaryToolbar -Height 40 -Items @(
-        @{ Name = "Sources"; Text = "Your Sources" },
-        @{ Name = "Apps";    Text = "Discovered Applications" },
-        @{ Name = "AddYourLink"; Text = "Add your link" }
-    ) -OnItemClick {
-        param($name)
-        Switch-AYLPanel $name
-    }
-    $toolbar.Dock = [System.Windows.Forms.DockStyle]::None
-    $toolbar.Location = New-Object System.Drawing.Point(0, 0)
-    $toolbar.Width = 2000
-    $script:AYL_Toolbar = $toolbar
-
-    # ------------------------------------------------------------------
-    # Panel switcher
-    # ------------------------------------------------------------------
-    function Switch-AYLPanel {
+    $script:AYL_SwitchPanel = {
         param([string]$Name)
 
-        $contentArea.Controls.Clear()
+        $ContentPanel.Controls.Clear()
+        $ContentPanel.Controls.Add($instruction) | Out-Null
 
         switch ($Name) {
             "Sources" {
-                & Show-SourcesPanel -ContentPanel $contentArea -Colors $colors -FontSection $fontSection -FontBody $fontBody -MainForm $mainForm -GuiRoot $guiRoot
+                & Show-SourcesPanel -ContentPanel $ContentPanel -Colors $colors -FontSection $fontSection -FontBody $fontBody -MainForm $mainForm -GuiRoot $guiRoot
             }
             "Apps" {
-                & Show-AppsPanel -ContentPanel $contentArea -Colors $colors -FontSection $fontSection -FontBody $fontBody -MainForm $mainForm -GuiRoot $guiRoot
+                & Show-AppsPanel -ContentPanel $ContentPanel -Colors $colors -FontSection $fontSection -FontBody $fontBody -MainForm $mainForm -GuiRoot $guiRoot
             }
             "AddYourLink" {
-                & Show-AddLinksPanel -ContentPanel $contentArea -Colors $colors -FontSection $fontSection -FontBody $fontBody
+                & Show-AddLinksPanel -ContentPanel $ContentPanel -Colors $colors -FontSection $fontSection -FontBody $fontBody
             }
         }
+    }.GetNewClosure()
+
+    # ------------------------------------------------------------------
+    # Secondary toolbar (3 sections) - use global toolbar
+    # ------------------------------------------------------------------
+    $mainForm = Get-MainForm
+    $secToolbar = (Get-SecondaryToolbar)
+    if (-not $secToolbar) {
+        if (-not $secToolbar) { throw "GlobalSecondaryToolbar not found" }
     }
 
-    # ------------------------------------------------------------------
-    # Assemble
-    # ------------------------------------------------------------------
-    $root.Controls.Add($toolbar)
-    $root.Controls.Add($contentArea)
-
-    $ContentPanel.Controls.Add($root) | Out-Null
-    $ContentPanel.Padding = New-Object System.Windows.Forms.Padding(0, 40, 0, 0)
+    $secToolbar.SetItems(
+        @(
+            @{ Name = "Sources"; Text = "Your Sources" }
+            @{ Name = "Apps";    Text = "Discovered Applications" }
+            @{ Name = "AddYourLink"; Text = "Add your link" }
+        ),
+        {
+            param($name)
+            & $script:AYL_SwitchPanel $name
+        }
+    )
+    $secToolbar.Visible = $true
+    $script:AYL_Toolbar = $secToolbar
 
     # Show default panel
-    Switch-AYLPanel "Sources"
+    & $script:AYL_SwitchPanel "Sources"
 }

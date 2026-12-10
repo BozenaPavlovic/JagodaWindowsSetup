@@ -22,8 +22,6 @@ function Show-AddLinksPanel {
         $FontBody
     )
 
-    $ContentPanel.Controls.Clear()
-
     $addLinksPanel = New-Object System.Windows.Forms.Panel
     $addLinksPanel.Dock = [System.Windows.Forms.DockStyle]::Fill
     $addLinksPanel.BackColor = [System.Drawing.Color]::Transparent
