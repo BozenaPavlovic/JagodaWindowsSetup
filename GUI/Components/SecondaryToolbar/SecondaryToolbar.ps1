@@ -143,6 +143,7 @@ function New-SecondaryToolbar {
                 $tag = $tb.Tag
                 $name = $this.Tag["Name"]
                 $tag["ActiveItem"] = $name
+                $c = $tag["Colors"]
                 foreach ($ctrl in $tb.Controls) {
                     if ($ctrl -is [System.Windows.Forms.Button]) {
                         $ctrl.ForeColor = if ($ctrl.Tag["Name"] -eq $name) { $c.Text } else { $c.TextSecondary }
@@ -156,6 +157,8 @@ function New-SecondaryToolbar {
             $this.Tag["Items"][$item.Name] = $btn
             $x += $itemWidth
         }
+        # Update toolbar background
+        $this.BackColor = $c.Surface
     } | Out-Null
 
     return $toolbar

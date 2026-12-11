@@ -35,6 +35,9 @@ $guiRoot = Join-Path $script:ProjectRoot "GUI"
 . (Join-Path $guiRoot "Core\Application\GUIInitializer.ps1")
 . (Join-Path $guiRoot "Core\Dependency\ServiceRegistry.ps1")
 
+# Load user settings FIRST (applies theme before UI components are created)
+Load-UserSettings -GuiRoot $guiRoot
+
 # Load backend loader (centralized: loads Logging, ProgramDatabase, InstallerHelpers,
 # Installers/Programs, ThemeCatalog/ThemeManager, CustomLinkSources)
 $backendLoaderPath = Join-Path $guiRoot "Integration\Backend\GUIBackendLoader.ps1"
@@ -103,7 +106,7 @@ function Initialize-GUIApplication {
     if (Get-Command Initialize-GUIBackend -ErrorAction SilentlyContinue) { Initialize-GUIBackend | Out-Null }
     Initialize-Services -GuiRoot $guiRoot
     Load-Resources -GuiRoot $guiRoot
-    Load-UserSettings -GuiRoot $guiRoot
+    # Theme already loaded above via Load-UserSettings
 }
 function Initialize-MainWindow {
     $form = Get-MainForm
